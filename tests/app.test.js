@@ -316,3 +316,10 @@ test("Vercel root URL is rewritten to the app", () => {
     )
   );
 });
+
+test("root index entry point stays identical to the portable app", () => {
+  assert.equal(
+    fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"),
+    fs.readFileSync(path.join(__dirname, "..", "Ashoka-Sprint.html"), "utf8")
+  );
+});

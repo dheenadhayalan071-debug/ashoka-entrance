@@ -6,7 +6,7 @@ A **personal, short-lived** preparation room for one student's Ashoka Aptitude A
 
 Production URL: **<https://ashoka-entrance.vercel.app>**
 
-Vercel serves the repository as a static site with no build command. `vercel.json` rewrites `/` to `/Ashoka-Sprint.html`; without that rewrite Vercel returns `404 NOT_FOUND` because there is no root `index.html` and directory listing is disabled. The direct file URL `/Ashoka-Sprint.html` also works.
+Vercel serves the repository as a static site with no build command. `index.html` is the root entry point and must stay byte-identical to `Ashoka-Sprint.html` (a regression test enforces this). `vercel.json` also rewrites `/` to `/Ashoka-Sprint.html`, and the direct file URL `/Ashoka-Sprint.html` works. This avoids Vercel's `404 NOT_FOUND` when no root `index.html` is present and directory listing is disabled.
 
 ## Open the app
 
