@@ -1,0 +1,12 @@
+{
+  "name": "ashoka-sprint-personal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Ashoka AAA/OSE prep room for 3–6 Dec 2026. No dependencies or build step.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
