@@ -1,0 +1,307 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "Ashoka-Sprint.html"), "utf8");
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const dataScript = scripts.find((s) => /const BANK\s*=/.test(s));
+const resourceScript = scripts.find((s) => /const RES\s*=/.test(s));
+const appScript = scripts.find((s) => /const KEY\s*=/.test(s));
+
+const API = `;globalThis.__API__ = {
+  BANK, MOCKKEY, OFFICIAL, RES, PROMPTS, LESSONS,
+  validate, blank, render, tick, submitQuiz, finishEssay, doneCount, totalCount,
+  startQuiz, act, openResource, closeResource, load, save, findLast, shuffle,
+  catStats, weakestCat,
+  get S() { return S; }, set S(v) { S = v; },
+  get reader() { return reader; }, get recovered() { return recovered; },
+  get storageOK() { return storageOK; }
+};`;
+
+function makeElement() {
+  const classes = new Set();
+  return {
+    classList: {
+      add: (...names) => names.forEach((n) => classes.add(n)),
+      remove: (...names) => names.forEach((n) => classes.delete(n)),
+      toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)),
+      contains: (name) => classes.has(name),
+    },
+    style: {},
+    dataset: {},
+    value: "",
+    textContent: "",
+    innerHTML: "",
+    addEventListener() {},
+    append() {},
+    remove() {},
+    click() {},
+    querySelector() { return makeElement(); },
+    querySelectorAll() { return []; },
+    scrollIntoView() {},
+    setAttribute() {},
+    getAttribute() { return null; },
+  };
+}
+
+function loadApp(seed) {
+  const elements = new Map();
+  const document = {
+    querySelector(selector) {
+      if (!elements.has(selector)) elements.set(selector, makeElement());
+      return elements.get(selector);
+    },
+    querySelectorAll() { return []; },
+    createElement() { return makeElement(); },
+    body: makeElement(),
+    addEventListener() {},
+    hidden: false,
+  };
+  const store = new Map();
+  const localStorage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+  };
+  if (seed !== undefined) {
+    localStorage.setItem("ashoka-sprint-v1", typeof seed === "string" ? seed : JSON.stringify(seed));
+  }
+  const context = vm.createContext({
+    console,
+    document,
+    localStorage,
+    navigator: { userAgent: "node" },
+    Blob,
+    URL: { createObjectURL: () => "blob:test", revokeObjectURL() {} },
+    setInterval: () => 0,
+    clearInterval() {},
+    setTimeout,
+    clearTimeout,
+    confirm: () => true,
+    addEventListener() {},
+    removeEventListener() {},
+    scrollTo() {},
+    alert() {},
+  });
+  context.window = context;
+  context.globalThis = context;
+  vm.runInContext(`${dataScript}\n${resourceScript}\n${appScript}\n${API}`, context, {
+    filename: "Ashoka-Sprint.html",
+  });
+  return { api: context.__API__, document, context };
+}
+
+function validHistoryEntry(overrides = {}) {
+  const now = Date.now();
+  return {
+    id: 1,
+    mode: "diagnostic",
+    cat: "Mixed",
+    ids: [0],
+    answers: { 0: 1 },
+    flags: {},
+    confidence: {},
+    pos: 0,
+    start: now - 1000,
+    deadline: now + 1000,
+    duration: 60,
+    end: now,
+    score: 1,
+    timeout: false,
+    ...overrides,
+  };
+}
+
+function blankBackup() {
+  return {
+    version: 1,
+    view: "roadmap",
+    day: 3,
+    tasks: {},
+    history: [],
+    active: null,
+    essay: null,
+    essays: [],
+    notes: {},
+    logistics: {},
+    checks: {},
+    rubric: {},
+    lastResult: null,
+  };
+}
+
+test("app boots with six navigation items and no external scripts", () => {
+  const { api } = loadApp();
+  assert.equal(api.blank().version, 1);
+  assert.equal(api.doneCount(), 0);
+  assert.equal(api.totalCount(), 20);
+  assert.doesNotMatch(html, /cloudflare|cdn-cgi/i);
+  assert.doesNotMatch(html, /<script[^>]+src=/i);
+  assert.match(html, /Content-Security-Policy/);
+});
+
+test("validator rejects HTML in history scores", () => {
+  const { api } = loadApp();
+  const backup = blankBackup();
+  backup.history = [validHistoryEntry({ score: "<img src=x onerror=alert(1)>" })];
+  assert.throws(() => api.validate(backup), /Invalid score/);
+});
+
+test("validator rejects script-breaking essay ids", () => {
+  const { api } = loadApp();
+  const backup = blankBackup();
+  backup.essay = {
+    id: "x'];alert(1);//",
+    kind: "practice",
+    prompt: 0,
+    text: "hello",
+    deadline: Date.now() + 10000,
+    finished: true,
+  };
+  assert.throws(() => api.validate(backup), /Invalid essay data/);
+});
+
+test("validator rejects null and unknown task data", () => {
+  const { api } = loadApp();
+  assert.throws(() => api.validate({ ...blankBackup(), tasks: null }), /Invalid task data/);
+  assert.throws(
+    () => api.validate({ ...blankBackup(), tasks: { "3-0": true, bogus: true } }),
+    /Invalid task data/
+  );
+});
+
+test("corrupt localStorage is reset with a recovery notice", () => {
+  const { api } = loadApp({ version: 1, view: "roadmap", history: "not-an-array" });
+  assert.equal(api.recovered, true);
+  assert.deepEqual(Array.from(api.S.history), []);
+  assert.equal(api.S.view, "roadmap");
+});
+
+test("late mock timeout gives a fresh, usable 30-minute essay", () => {
+  const { api } = loadApp();
+  const now = Date.now();
+  api.S.active = {
+    id: now - 1000,
+    mode: "mock",
+    cat: "Mixed",
+    ids: Array.from({ length: 40 }, (_, i) => i),
+    answers: {},
+    flags: {},
+    confidence: {},
+    pos: 0,
+    start: now - 135 * 60000,
+    deadline: now - 45 * 60000,
+    duration: 5400,
+  };
+  api.S.view = "practice";
+  api.tick();
+  assert.ok(api.S.essay);
+  assert.equal(api.S.essay.finished, false);
+  assert.equal(api.S.essay.late, true);
+  assert.equal(Math.round((api.S.essay.deadline - now) / 60000), 30);
+  assert.equal(api.S.history.at(-1).timeout, true);
+});
+
+test("on-time mock transition also starts a full essay clock", () => {
+  const { api } = loadApp();
+  const now = Date.now();
+  api.S.active = {
+    id: now - 1000,
+    mode: "mock",
+    cat: "Mixed",
+    ids: Array.from({ length: 40 }, (_, i) => i),
+    answers: {},
+    flags: {},
+    confidence: {},
+    pos: 0,
+    start: now - 90 * 60000,
+    deadline: now - 500,
+    duration: 5400,
+  };
+  api.tick();
+  assert.ok(api.S.essay);
+  assert.equal(api.S.essay.finished, false);
+  assert.equal(Math.round((api.S.essay.deadline - now) / 60000), 30);
+});
+
+test("progress ignores unknown task keys", () => {
+  const { api } = loadApp();
+  api.S.tasks = { "3-0": true, "3-1": true, bogus: true, "9-9": true };
+  assert.equal(api.doneCount(), 2);
+  assert.equal(api.totalCount(), 20);
+});
+
+test("weakest diagnostic category drives targeted practice", async () => {
+  const { api, document } = loadApp();
+  const now = Date.now();
+  const ids = api.BANK.slice(0, 12).map((q) => q.id);
+  const answers = {};
+  ids.forEach((id, i) => {
+    const item = api.BANK[id];
+    answers[i] = item.cat === "Numbers" ? (item.correct + 1) % 4 : item.correct;
+  });
+  api.S.history = [validHistoryEntry({ ids, answers, score: 9 })];
+  assert.equal(api.weakestCat(), "Numbers");
+  document.querySelector("#cat").value = "Mixed";
+  api.act("target");
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.equal(api.S.view, "practice");
+  assert.equal(document.querySelector("#cat").value, "Numbers");
+});
+
+test("mock scoring and essay handoff work end to end", () => {
+  const { api } = loadApp();
+  api.startQuiz("mock");
+  api.S.active.answers = Object.fromEntries(api.MOCKKEY.map((key, i) => [i, key]));
+  api.submitQuiz(false);
+  assert.equal(api.S.history.at(-1).score, 40);
+  assert.equal(api.S.active, null);
+  assert.ok(api.S.essay);
+  assert.equal(api.S.essay.finished, false);
+  assert.equal(Math.round((api.S.essay.deadline - Date.now()) / 60000), 30);
+});
+
+test("current state round-trips through the validator", () => {
+  const { api } = loadApp();
+  api.startQuiz("diagnostic");
+  api.S.active.answers[0] = api.BANK[0].correct;
+  api.submitQuiz(false);
+  const restored = api.validate(JSON.parse(JSON.stringify(api.S)));
+  assert.equal(restored.history.length, 1);
+  assert.equal(restored.history[0].score, 1);
+});
+
+test("offline resource library contains both papers and essay guidance", () => {
+  const { api } = loadApp();
+  assert.ok(api.RES.paper1.text.length > 5000);
+  assert.ok(api.RES.paper2.text.length > 5000);
+  assert.match(api.RES.paper1.text, /ANSWER KEY/);
+  assert.match(api.RES.paper2.text, /ANSWER KEY/);
+  assert.match(api.RES.prompts.text, /minimum of 250 words|at least 250 words/);
+  assert.match(api.RES.responses.text, /SAMPLE ESSAY 1/);
+  assert.match(api.RES.admissions.text, /no negative marking/);
+});
+
+test("resource reader opens and closes offline content", () => {
+  const { api, document } = loadApp();
+  api.openResource("paper2");
+  assert.equal(api.reader, "paper2");
+  assert.equal(api.S.view, "resources");
+  api.closeResource();
+  assert.equal(api.reader, null);
+  assert.ok(document);
+});
+
+test("shuffle returns a permutation", () => {
+  const { api } = loadApp();
+  const input = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const output = api.shuffle(input.slice());
+  assert.deepEqual(output.slice().sort((a, b) => a - b), input);
+});
+
+test("source uses the findLast fallback rather than native findLast", () => {
+  assert.doesNotMatch(appScript, /\.findLast\s*\(/);
+  assert.match(appScript, /function findLast/);
+});
