@@ -1,0 +1,24 @@
+name: Verify production deployment
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request production URLs
+        run: |
+          for url in \
+            "https://ashoka-entrance.vercel.app/" \
+            "https://ashoka-entrance.vercel.app/?ci=1" \
+            "https://ashoka-entrance.vercel.app/index.html" \
+            "https://ashoka-entrance.vercel.app/Ashoka-Sprint.html"
+          do
+            echo "=== $url"
+            curl -sS -L --max-time 30 -o /tmp/body -D /tmp/headers \
+              -w 'status=%{http_code} final=%{url_effective}\n' "$url" || true
+            sed -n '1,20p' /tmp/headers
+            printf 'bytes='; wc -c < /tmp/body
+            grep -o '<title>[^<]*' /tmp/body | head -1 || true
+          done
