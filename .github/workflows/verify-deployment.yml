@@ -2,6 +2,9 @@ name: Verify production deployment
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/8ce19d9b-ashoka-entrance
 
 jobs:
   check:
