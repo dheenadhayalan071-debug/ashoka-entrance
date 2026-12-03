@@ -305,3 +305,14 @@ test("source uses the findLast fallback rather than native findLast", () => {
   assert.doesNotMatch(appScript, /\.findLast\s*\(/);
   assert.match(appScript, /function findLast/);
 });
+
+test("Vercel root URL is rewritten to the app", () => {
+  const config = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8")
+  );
+  assert.ok(
+    config.rewrites.some(
+      (rule) => rule.source === "/" && rule.destination === "/Ashoka-Sprint.html"
+    )
+  );
+});

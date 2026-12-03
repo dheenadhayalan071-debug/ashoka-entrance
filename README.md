@@ -2,6 +2,12 @@
 
 A **personal, short-lived** preparation room for one student's Ashoka Aptitude Assessment (AAA) and On-the-Spot Essay (OSE) on **3–6 December 2026**. It is intentionally not a product, not a long-term codebase, and not affiliated with Ashoka University. After the assessment window, archive or delete it.
 
+## Live app (Vercel)
+
+Production URL: **<https://ashoka-entrance.vercel.app>**
+
+Vercel serves the repository as a static site with no build command. `vercel.json` rewrites `/` to `/Ashoka-Sprint.html`; without that rewrite Vercel returns `404 NOT_FOUND` because there is no root `index.html` and directory listing is disabled. The direct file URL `/Ashoka-Sprint.html` also works.
+
 ## Open the app
 
 Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, build step, account, analytics, or runtime network dependency.
