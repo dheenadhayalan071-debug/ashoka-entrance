@@ -2669,7 +2669,14 @@ ANSWER KEY & SKILL
         const budget = S.budget[d] || 0;
         const planned = plannedMinutes(d);
         const today = defaultDay();
-        const dayName = d === today ? "Today" : d === 6 ? "Exam day" : "Tomorrow";
+        const dayName =
+          d === today
+            ? "Today"
+            : d === today + 1
+              ? "Tomorrow"
+              : d === 6
+                ? "Exam day"
+                : actualDateLabel(d);
         return (
           pageHead(
             "Your two-day game plan",
@@ -2685,7 +2692,7 @@ ANSWER KEY & SKILL
             )
             .join("")}</div>${
             d === 4 || d === 5
-              ? `<div class="card soft"><div class="row between"><b>Time you actually have</b><span class="chip">${planned} min planned</span></div><div class="row" style="margin-top:12px"><label class="field" style="margin:0;flex:1">Today<select onchange="setBudget(4,this.value)">${budgetOptions(S.budget[4])}</select></label><label class="field" style="margin:0;flex:1">Tomorrow<select onchange="setBudget(5,this.value)">${budgetOptions(S.budget[5])}</select></label></div><small>${budget - planned >= 0 ? `${budget - planned} min unallocated buffer.` : `${planned - budget} min over your available time — trim a task.`}</small></div>`
+              ? `<div class="card soft"><div class="row between"><b>Time you actually have</b><span class="chip">${planned} min planned</span></div><div class="row" style="margin-top:12px"><label class="field" style="margin:0;flex:1">4 Dec<select onchange="setBudget(4,this.value)">${budgetOptions(S.budget[4])}</select></label><label class="field" style="margin:0;flex:1">5 Dec<select onchange="setBudget(5,this.value)">${budgetOptions(S.budget[5])}</select></label></div><small>${budget - planned >= 0 ? `${budget - planned} min unallocated buffer.` : `${planned - budget} min over your available time — trim a task.`}</small></div>`
               : ""
           }<div class="card"><div class="row between"><h3 style="margin:0">${{ 4: "Paper 1, then fix the gaps", 5: "Paper 2, then consolidate", 6: "Keep it simple" }[d]}</h3><small>${dc}/${ts.length} done</small></div>${
             d === 4
