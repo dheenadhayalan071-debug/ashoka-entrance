@@ -11,12 +11,15 @@ const resourceScript = scripts.find((s) => /const RES\s*=/.test(s));
 const appScript = scripts.find((s) => /const KEY\s*=/.test(s));
 
 const API = `;globalThis.__API__ = {
-  BANK, MOCKKEY, OFFICIAL, RES, PROMPTS, LESSONS,
+  BANK, MOCKKEY, PAPER_KEYS, PAPER_INFO, PAPER_PAGES, OFFICIAL, RES, PROMPTS, LESSONS,
   validate, blank, render, tick, submitQuiz, finishEssay, doneCount, totalCount,
-  startQuiz, act, openResource, closeResource, load, save, findLast, shuffle,
+  startQuiz, startPaper, beginPaper, cancelPaper, openPaperPage, jumpQuestion,
+  act, openResource, closeResource, load, save, findLast, shuffle,
   catStats, weakestCat,
   get S() { return S; }, set S(v) { S = v; },
   get reader() { return reader; }, get recovered() { return recovered; },
+  get pendingPaper() { return pendingPaper; },
+  get pageViewer() { return pageViewer; },
   get storageOK() { return storageOK; }
 };`;
 
@@ -136,7 +139,7 @@ test("app boots with six navigation items and no external scripts", () => {
   const { api } = loadApp();
   assert.equal(api.blank().version, 1);
   assert.equal(api.doneCount(), 0);
-  assert.equal(api.totalCount(), 20);
+  assert.equal(api.totalCount(), 19);
   assert.doesNotMatch(html, /cloudflare|cdn-cgi/i);
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.match(html, /Content-Security-Policy/);
@@ -228,9 +231,9 @@ test("on-time mock transition also starts a full essay clock", () => {
 
 test("progress ignores unknown task keys", () => {
   const { api } = loadApp();
-  api.S.tasks = { "3-0": true, "3-1": true, bogus: true, "9-9": true };
+  api.S.tasks = { "4-0": true, "5-0": true, bogus: true, "9-9": true };
   assert.equal(api.doneCount(), 2);
-  assert.equal(api.totalCount(), 20);
+  assert.equal(api.totalCount(), 19);
 });
 
 test("weakest diagnostic category drives targeted practice", async () => {
@@ -322,4 +325,123 @@ test("root index entry point stays identical to the portable app", () => {
     fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"),
     fs.readFileSync(path.join(__dirname, "..", "Ashoka-Sprint.html"), "utf8")
   );
+});
+
+test("two-day roadmap uses the available 4.5h + 4h budget", () => {
+  const { api, document } = loadApp();
+  const state = api.blank();
+  assert.deepEqual({ ...state.budget }, { 4: 270, 5: 240 });
+  assert.equal(api.totalCount(), 19);
+  api.render();
+  const text = document.querySelector("#app").innerHTML;
+  assert.match(text, /4½ hours/);
+  assert.match(text, /Paper 1, then fix the gaps/);
+  assert.doesNotMatch(text, /borrow a computer/i);
+});
+
+test("official paper pages are embedded and open without a new tab", () => {
+  const { api, document } = loadApp();
+  assert.equal(api.PAPER_PAGES.paper1.length, 17);
+  assert.equal(api.PAPER_PAGES.paper2.length, 18);
+  for (const paper of ["paper1", "paper2"]) {
+    for (const src of api.PAPER_PAGES[paper]) {
+      assert.match(src, /^data:image\/webp;base64,/);
+    }
+  }
+  api.startPaper("paper1");
+  assert.equal(api.pendingPaper, "paper1");
+  api.beginPaper();
+  assert.equal(api.pendingPaper, null);
+  assert.equal(api.S.active.mode, "mock");
+  assert.equal(api.S.active.paper, "paper1");
+  assert.equal(api.S.active.ids.length, 40);
+  assert.equal(
+    Math.round((api.S.active.deadline - Date.now()) / 60000),
+    90,
+  );
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /data:image\/webp;base64,/);
+  assert.match(app, /PAGE 1 \/ 16/);
+  assert.doesNotMatch(app, /target="_blank"/);
+  assert.ok(document.body.classList.contains("exam"));
+});
+
+test("Paper 1 uses its own official answer key", () => {
+  const { api } = loadApp();
+  api.startPaper("paper1");
+  api.beginPaper();
+  api.S.active.answers = Object.fromEntries(
+    api.PAPER_KEYS.paper1.map((key, i) => [i, key]),
+  );
+  api.submitQuiz(false);
+  assert.equal(api.S.history.at(-1).paper, "paper1");
+  assert.equal(api.S.history.at(-1).score, 40);
+  assert.equal(api.S.essay.kind, "mock");
+});
+
+test("Paper 2 remains the default mock and keeps its official key", () => {
+  const { api } = loadApp();
+  api.startQuiz("mock");
+  assert.equal(api.S.active.paper, "paper2");
+  api.S.active.answers = Object.fromEntries(
+    api.PAPER_KEYS.paper2.map((key, i) => [i, key]),
+  );
+  api.submitQuiz(false);
+  assert.equal(api.S.history.at(-1).paper, "paper2");
+  assert.equal(api.S.history.at(-1).score, 40);
+});
+
+test("question jumps follow the embedded page map", () => {
+  const { api } = loadApp();
+  api.startPaper("paper1");
+  api.beginPaper();
+  api.jumpQuestion(6);
+  assert.equal(api.S.active.pos, 6);
+  assert.equal(api.S.active.page, 4);
+  api.jumpQuestion(39);
+  assert.equal(api.S.active.page, 16);
+  api.startPaper("paper1"); // current exam wins instead of opening a second one
+  assert.equal(api.S.view, "practice");
+});
+
+test("official question review opens an in-app page viewer", () => {
+  const { api, document } = loadApp();
+  api.openPaperPage("paper1", 6);
+  assert.deepEqual({ ...api.pageViewer }, { paper: "paper1", page: 4 });
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /role="dialog"/);
+  assert.match(app, /data:image\/webp;base64,/);
+  assert.doesNotMatch(app, /target="_blank"/);
+});
+
+test("legacy 3 Dec state migrates into the two-day plan", () => {
+  const { api } = loadApp();
+  const legacy = {
+    ...blankBackup(),
+    day: 3,
+    tasks: { "3-0": true, "4-0": true },
+    history: [validHistoryEntry()],
+  };
+  const restored = api.validate(legacy);
+  assert.equal(restored.day, 4);
+  assert.deepEqual({ ...restored.tasks }, {});
+  assert.equal(restored.history.length, 1);
+});
+
+test("mock essay has an in-app exit and returns navigation after finishing", () => {
+  const { api, document } = loadApp();
+  api.startPaper("paper2");
+  api.beginPaper();
+  api.S.active.answers = Object.fromEntries(
+    api.PAPER_KEYS.paper2.map((key, i) => [i, key]),
+  );
+  api.submitQuiz(false);
+  api.render();
+  assert.ok(document.body.classList.contains("exam"));
+  assert.match(document.querySelector("#app").innerHTML, /Save & exit/);
+  api.finishEssay(false);
+  api.render();
+  assert.equal(document.body.classList.contains("exam"), false);
 });
