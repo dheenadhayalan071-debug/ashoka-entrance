@@ -24,15 +24,17 @@ jobs:
           python-version: "3.x"
       - name: Install headless browser
         run: |
-          pip install playwright > /tmp/pip.log 2>&1
+          pip install playwright pillow > /tmp/pip.log 2>&1
           playwright install --with-deps chromium >> /tmp/pip.log 2>&1
       - name: Extract all official paper pages
         run: |
           mkdir -p assets/extracted
           python - <<'PY' 2>&1 | tee /tmp/extract.log
+          import io
           import json
           import urllib.parse
           from pathlib import Path
+          from PIL import Image
           from playwright.sync_api import sync_playwright
 
           papers = {
@@ -82,11 +84,22 @@ jobs:
                           raise RuntimeError(f"{key} page {index + 1}: HTTP {response.status}")
                       data = response.body()
                       content_type = response.headers.get("content-type", "")
-                      extension = "webp" if "webp" in content_type else "jpg"
-                      filename = f"assets/extracted/{key}-page-{index + 1:02d}.{extension}"
-                      Path(filename).write_bytes(data)
+                      image = Image.open(io.BytesIO(data)).convert("RGB")
+                      if image.width > 1000:
+                          height = round(image.height * 1000 / image.width)
+                          image = image.resize((1000, height), Image.Resampling.LANCZOS)
+                      filename = f"assets/extracted/{key}-page-{index + 1:02d}.webp"
+                      image.save(filename, "WEBP", quality=78, method=6)
                       manifest[key]["files"].append(filename)
-                      print(key, index + 1, content_type, len(data), flush=True)
+                      press_url = parsed._replace(query=urllib.parse.urlencode({
+                          "id": document_id,
+                          "auditContext": "forDisplay",
+                          "page": str(index),
+                      })).geturl().replace("/viewerng/img?", "/viewerng/presspage?")
+                      press = page.request.get(press_url, timeout=60000)
+                      if press.ok:
+                          Path(f"assets/extracted/{key}-page-{index + 1:02d}.json").write_bytes(press.body())
+                      print(key, index + 1, content_type, Path(filename).stat().st_size, flush=True)
                   page.close()
               browser.close()
           Path("assets/extracted/manifest.json").write_text(json.dumps(manifest, indent=2))
@@ -95,7 +108,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/extracted
+          rm -f assets/extracted/viewer-diagnostic.png
+          git add -A assets/extracted
           git diff --cached --stat
           if git diff --cached --quiet; then
             echo "No assets extracted"
