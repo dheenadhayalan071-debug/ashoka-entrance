@@ -1,0 +1,68 @@
+name: Extract official paper assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/8ce19d9b-ashoka-entrance
+    paths:
+      - .github/workflows/extract-papers.yml
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install PDF tools
+        run: pip install pymupdf pillow
+      - name: Download and extract official papers
+        run: |
+          mkdir -p assets/extracted
+          python - <<'PY'
+          import fitz, urllib.request, re, json, os
+          papers = {
+            "paper1": "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-1-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
+            "paper2": "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-2-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
+          }
+          for key, url in papers.items():
+            data = urllib.request.urlopen(url).read()
+            open(f"/tmp/{key}.pdf", "wb").write(data)
+            doc = fitz.open(stream=data, filetype="pdf")
+            manifest = {"pages": len(doc), "questions": {}}
+            for pno, page in enumerate(doc):
+              open(f"assets/extracted/{key}-page-{pno+1}.txt", "w").write(page.get_text())
+              if pno == len(doc) - 1:
+                continue
+              starts = []
+              for w in page.get_text("words"):
+                x0, y0, x1, y1, text = w[:5]
+                if re.fullmatch(r"\d{1,2}", text.strip()):
+                  n = int(text)
+                  if 1 <= n <= 40 and x0 < 95 and 35 < y0 < page.rect.height - 35:
+                    starts.append({"n": n, "x": round(x0, 1), "y": round(y0, 1)})
+              starts.sort(key=lambda s: s["y"])
+              manifest["questions"][str(pno + 1)] = starts
+              for i, start in enumerate(starts):
+                n = start["n"]
+                y0 = max(0, start["y"] - 4)
+                y1 = (starts[i + 1]["y"] - 3) if i + 1 < len(starts) else (page.rect.height - 38)
+                if y1 <= y0 + 20:
+                  continue
+                clip = fitz.Rect(0, y0, page.rect.width, y1)
+                pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), clip=clip, alpha=False)
+                pix.save(f"assets/extracted/{key}-q{n}.png")
+            open(f"assets/extracted/{key}-manifest.json", "w").write(json.dumps(manifest, indent=2))
+          PY
+      - name: Commit extracted assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/extracted
+          git commit -m "Extract official paper assets [skip ci]"
+          git push
