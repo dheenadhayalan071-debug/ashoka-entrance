@@ -26,49 +26,83 @@ jobs:
         run: |
           pip install playwright > /tmp/pip.log 2>&1
           playwright install --with-deps chromium >> /tmp/pip.log 2>&1
-      - name: Inspect rendered Google Viewer
+      - name: Extract all official paper pages
         run: |
           mkdir -p assets/extracted
           python - <<'PY' 2>&1 | tee /tmp/extract.log
           import json
           import urllib.parse
+          from pathlib import Path
           from playwright.sync_api import sync_playwright
 
-          pdf_url = "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-1-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf"
-          viewer = "https://docs.google.com/viewerng/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
-          responses = []
+          papers = {
+              "paper1": (
+                  "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-1-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
+                  17,
+              ),
+              "paper2": (
+                  "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-2-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
+                  18,
+              ),
+          }
+          manifest = {}
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
-              page = browser.new_page(viewport={"width": 1400, "height": 1000})
-              page.on("response", lambda response: responses.append({
-                  "url": response.url,
-                  "status": response.status,
-                  "content_type": response.headers.get("content-type", ""),
-              }))
-              page.goto(viewer, wait_until="networkidle", timeout=120000)
-              page.wait_for_timeout(10000)
-              html = page.content()
-              open("/tmp/rendered.html", "w").write(html)
-              open("/tmp/network.json", "w").write(json.dumps(responses, indent=2))
-              images = page.locator("img").evaluate_all("els => els.map(e => ({src:e.src, w:e.naturalWidth, h:e.naturalHeight}))")
-              open("/tmp/images.json", "w").write(json.dumps(images, indent=2))
-              print("TITLE", page.title())
-              print("HTML", len(html))
-              print("IMAGES", json.dumps(images, indent=2))
-              print("NETWORK", json.dumps([r for r in responses if "viewerng" in r["url"] or "thumb" in r["url"]], indent=2))
-              page.screenshot(path="assets/extracted/viewer-diagnostic.png", full_page=True)
+              for key, (pdf_url, page_count) in papers.items():
+                  page = browser.new_page(viewport={"width": 1400, "height": 1000})
+                  image_urls = []
+                  page.on("response", lambda response: image_urls.append(response.url) if "viewerng/img?" in response.url else None)
+                  viewer = "https://docs.google.com/viewerng/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
+                  page.goto(viewer, wait_until="networkidle", timeout=120000)
+                  page.wait_for_timeout(5000)
+                  if not image_urls:
+                      raise RuntimeError(f"No page-image endpoint found for {key}")
+                  parsed = urllib.parse.urlsplit(image_urls[0])
+                  query = urllib.parse.parse_qs(parsed.query)
+                  document_id = query["id"][0]
+                  base_query = {
+                      "id": document_id,
+                      "auditContext": "forDisplay",
+                      "w": "1200",
+                      "webp": "true",
+                  }
+                  manifest[key] = {"source": pdf_url, "pages": page_count, "files": []}
+                  for index in range(page_count):
+                      url = parsed._replace(
+                          query=urllib.parse.urlencode({**base_query, "page": str(index)})
+                      ).geturl()
+                      response = page.request.get(url, timeout=60000)
+                      if not response.ok:
+                          base_query["w"] = "800"
+                          url = parsed._replace(
+                              query=urllib.parse.urlencode({**base_query, "page": str(index)})
+                          ).geturl()
+                          response = page.request.get(url, timeout=60000)
+                      if not response.ok:
+                          raise RuntimeError(f"{key} page {index + 1}: HTTP {response.status}")
+                      data = response.body()
+                      content_type = response.headers.get("content-type", "")
+                      extension = "webp" if "webp" in content_type else "jpg"
+                      filename = f"assets/extracted/{key}-page-{index + 1:02d}.{extension}"
+                      Path(filename).write_bytes(data)
+                      manifest[key]["files"].append(filename)
+                      print(key, index + 1, content_type, len(data), flush=True)
+                  page.close()
               browser.close()
+          Path("assets/extracted/manifest.json").write_text(json.dumps(manifest, indent=2))
           PY
-      - name: Commit diagnostic image
+      - name: Commit extracted pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/extracted
           git diff --cached --stat
-          if ! git diff --cached --quiet; then
-            git commit -m "Capture viewer diagnostic [skip ci]"
-            git push
+          if git diff --cached --quiet; then
+            echo "No assets extracted"
+            exit 1
           fi
+          git commit -m "Embed official paper page images [skip ci]"
+          git push
       - name: Report extraction log
         if: always()
         env:
@@ -76,6 +110,6 @@ jobs:
         run: |
           {
             echo "EXTRACT LOG"; tail -c 50000 /tmp/extract.log 2>/dev/null || true
-            echo "NETWORK"; grep -E 'viewerng|thumb|\.pdf' /tmp/network.json 2>/dev/null | tail -100 || true
+            echo "FILES"; find assets/extracted -type f -printf '%p %s bytes\n' 2>/dev/null | sort
           } > /tmp/report.txt
           gh api "repos/${{ github.repository }}/issues/3/comments" -f body="$(cat /tmp/report.txt)"
