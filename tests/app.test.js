@@ -344,6 +344,7 @@ test("two-day roadmap uses the available 4.5h + 4h budget", () => {
   assert.match(text, /4½ hours<\/option>/);
   assert.doesNotMatch(text, /4\.5½/);
   assert.match(text, /Paper 1, then fix the gaps/);
+  assert.match(text, /onclick="go\('exam'\)">Open exam hall/);
   assert.doesNotMatch(text, /borrow a computer/i);
 });
 
