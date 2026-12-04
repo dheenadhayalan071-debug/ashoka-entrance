@@ -22,63 +22,53 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Render official papers through Google Viewer
+      - name: Install headless browser
+        run: |
+          pip install playwright > /tmp/pip.log 2>&1
+          playwright install --with-deps chromium >> /tmp/pip.log 2>&1
+      - name: Inspect rendered Google Viewer
         run: |
           mkdir -p assets/extracted
           python - <<'PY' 2>&1 | tee /tmp/extract.log
-          import html
-          import re
+          import json
           import urllib.parse
-          import urllib.request
-          from pathlib import Path
+          from playwright.sync_api import sync_playwright
 
-          papers = {
-              "paper1": (
-                  "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-1-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
-                  17,
-              ),
-              "paper2": (
-                  "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-2-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
-                  18,
-              ),
-          }
-          headers = {"User-Agent": "Mozilla/5.0"}
-          for key, (pdf_url, pages) in papers.items():
-              viewer = "https://docs.google.com/viewerng/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
-              request = urllib.request.Request(viewer, headers=headers)
-              with urllib.request.urlopen(request, timeout=60) as response:
-                  page = response.read().decode("utf-8", "replace")
-              Path(f"/tmp/{key}-viewer.html").write_text(page)
-              match = re.search(r"https://docs\.google\.com/viewerng/thumb\?[^\"'<>\s]+", page)
-              if not match:
-                  raise RuntimeError(f"No thumbnail URL found for {key}; viewer bytes={len(page)}")
-              thumb = html.unescape(match.group(0)).replace("\\u0026", "&")
-              thumb = re.sub(r"([?&])w=\d+", lambda m: m.group(1) + "w=1600", thumb)
-              thumb = re.sub(r"([?&])p=\d+", lambda m: m.group(1) + "p=1", thumb)
-              print(key, "thumbnail template found", flush=True)
-              for number in range(1, pages + 1):
-                  url = re.sub(r"([?&])p=\d+", lambda m: m.group(1) + f"p={number}", thumb)
-                  request = urllib.request.Request(url, headers=headers)
-                  with urllib.request.urlopen(request, timeout=60) as response:
-                      data = response.read()
-                      content_type = response.headers.get("content-type", "")
-                  extension = "webp" if "webp" in content_type else "jpg"
-                  path = Path(f"assets/extracted/{key}-page-{number:02d}.{extension}")
-                  path.write_bytes(data)
-                  print(key, number, content_type, len(data), flush=True)
+          pdf_url = "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-1-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf"
+          viewer = "https://docs.google.com/viewerng/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
+          responses = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page(viewport={"width": 1400, "height": 1000})
+              page.on("response", lambda response: responses.append({
+                  "url": response.url,
+                  "status": response.status,
+                  "content_type": response.headers.get("content-type", ""),
+              }))
+              page.goto(viewer, wait_until="networkidle", timeout=120000)
+              page.wait_for_timeout(10000)
+              html = page.content()
+              open("/tmp/rendered.html", "w").write(html)
+              open("/tmp/network.json", "w").write(json.dumps(responses, indent=2))
+              images = page.locator("img").evaluate_all("els => els.map(e => ({src:e.src, w:e.naturalWidth, h:e.naturalHeight}))")
+              open("/tmp/images.json", "w").write(json.dumps(images, indent=2))
+              print("TITLE", page.title())
+              print("HTML", len(html))
+              print("IMAGES", json.dumps(images, indent=2))
+              print("NETWORK", json.dumps([r for r in responses if "viewerng" in r["url"] or "thumb" in r["url"]], indent=2))
+              page.screenshot(path="assets/extracted/viewer-diagnostic.png", full_page=True)
+              browser.close()
           PY
-      - name: Commit extracted assets
+      - name: Commit diagnostic image
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/extracted
           git diff --cached --stat
-          if git diff --cached --quiet; then
-            echo "No assets extracted"
-            exit 1
+          if ! git diff --cached --quiet; then
+            git commit -m "Capture viewer diagnostic [skip ci]"
+            git push
           fi
-          git commit -m "Embed official paper page images [skip ci]"
-          git push
       - name: Report extraction log
         if: always()
         env:
@@ -86,6 +76,6 @@ jobs:
         run: |
           {
             echo "EXTRACT LOG"; tail -c 50000 /tmp/extract.log 2>/dev/null || true
-            echo "FILES"; find assets/extracted -type f -printf '%p %s bytes\n' 2>/dev/null | sort
+            echo "NETWORK"; grep -E 'viewerng|thumb|\.pdf' /tmp/network.json 2>/dev/null | tail -100 || true
           } > /tmp/report.txt
           gh api "repos/${{ github.repository }}/issues/3/comments" -f body="$(cat /tmp/report.txt)"
