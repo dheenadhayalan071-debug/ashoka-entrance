@@ -44,7 +44,7 @@ jobs:
           }
           headers = {"User-Agent": "Mozilla/5.0"}
           for key, (pdf_url, pages) in papers.items():
-              viewer = "https://docs.google.com/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
+              viewer = "https://docs.google.com/viewerng/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
               request = urllib.request.Request(viewer, headers=headers)
               with urllib.request.urlopen(request, timeout=60) as response:
                   page = response.read().decode("utf-8", "replace")
