@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: write
 
 jobs:
   extract:
@@ -20,9 +22,11 @@ jobs:
         with:
           python-version: "3.x"
       - name: Install PDF tools
-        run: pip install pymupdf pillow
+        run: pip install pymupdf pillow > /tmp/pip.log 2>&1
       - name: Download and extract official papers
         run: |
+          set -x
+          exec > /tmp/extract.log 2>&1
           mkdir -p assets/extracted
           python - <<'PY'
           import fitz, urllib.request, re, json, os
@@ -66,3 +70,13 @@ jobs:
           git add assets/extracted
           git commit -m "Extract official paper assets [skip ci]"
           git push
+      - name: Report extraction log
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "PIP LOG"; tail -c 10000 /tmp/pip.log 2>/dev/null || true
+            echo "EXTRACT LOG"; tail -c 50000 /tmp/extract.log 2>/dev/null || true
+          } > /tmp/report.txt
+          gh api "repos/${{ github.repository }}/issues/3/comments" -f body="$(cat /tmp/report.txt)"
