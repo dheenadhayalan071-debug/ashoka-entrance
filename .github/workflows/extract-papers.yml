@@ -1,0 +1,129 @@
+name: Extract official paper assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/8ce19d9b-ashoka-entrance
+    paths:
+      - .github/workflows/extract-papers.yml
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  extract:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install headless browser
+        run: |
+          pip install playwright pillow > /tmp/pip.log 2>&1
+          playwright install --with-deps chromium >> /tmp/pip.log 2>&1
+      - name: Extract all official paper pages
+        run: |
+          mkdir -p assets/extracted
+          python - <<'PY' 2>&1 | tee /tmp/extract.log
+          import io
+          import json
+          import urllib.parse
+          from pathlib import Path
+          from PIL import Image
+          from playwright.sync_api import sync_playwright
+
+          papers = {
+              "paper1": (
+                  "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-1-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
+                  17,
+              ),
+              "paper2": (
+                  "https://www.ashoka.edu.in/wp-content/uploads/2026/09/Sample-Question-Paper-2-Ashoka-Aptitude-Assessment-AAA-AU-Admissions.pdf",
+                  18,
+              ),
+          }
+          manifest = {}
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              for key, (pdf_url, page_count) in papers.items():
+                  page = browser.new_page(viewport={"width": 1400, "height": 1000})
+                  image_urls = []
+                  page.on("response", lambda response: image_urls.append(response.url) if "viewerng/img?" in response.url else None)
+                  viewer = "https://docs.google.com/viewerng/viewer?url=" + urllib.parse.quote(pdf_url, safe="") + "&embedded=true"
+                  page.goto(viewer, wait_until="networkidle", timeout=120000)
+                  page.wait_for_timeout(5000)
+                  if not image_urls:
+                      raise RuntimeError(f"No page-image endpoint found for {key}")
+                  parsed = urllib.parse.urlsplit(image_urls[0])
+                  query = urllib.parse.parse_qs(parsed.query)
+                  document_id = query["id"][0]
+                  base_query = {
+                      "id": document_id,
+                      "auditContext": "forDisplay",
+                      "w": "1200",
+                      "webp": "true",
+                  }
+                  manifest[key] = {"source": pdf_url, "pages": page_count, "files": []}
+                  for index in range(page_count):
+                      url = parsed._replace(
+                          query=urllib.parse.urlencode({**base_query, "page": str(index)})
+                      ).geturl()
+                      response = page.request.get(url, timeout=60000)
+                      if not response.ok:
+                          base_query["w"] = "800"
+                          url = parsed._replace(
+                              query=urllib.parse.urlencode({**base_query, "page": str(index)})
+                          ).geturl()
+                          response = page.request.get(url, timeout=60000)
+                      if not response.ok:
+                          raise RuntimeError(f"{key} page {index + 1}: HTTP {response.status}")
+                      data = response.body()
+                      content_type = response.headers.get("content-type", "")
+                      image = Image.open(io.BytesIO(data)).convert("RGB")
+                      if image.width > 1000:
+                          height = round(image.height * 1000 / image.width)
+                          image = image.resize((1000, height), Image.Resampling.LANCZOS)
+                      filename = f"assets/extracted/{key}-page-{index + 1:02d}.webp"
+                      image.save(filename, "WEBP", quality=78, method=6)
+                      manifest[key]["files"].append(filename)
+                      press_url = parsed._replace(query=urllib.parse.urlencode({
+                          "id": document_id,
+                          "auditContext": "forDisplay",
+                          "page": str(index),
+                      })).geturl().replace("/viewerng/img?", "/viewerng/presspage?")
+                      press = page.request.get(press_url, timeout=60000)
+                      if press.ok:
+                          Path(f"assets/extracted/{key}-page-{index + 1:02d}.json").write_bytes(press.body())
+                      print(key, index + 1, content_type, Path(filename).stat().st_size, flush=True)
+                  page.close()
+              browser.close()
+          Path("assets/extracted/manifest.json").write_text(json.dumps(manifest, indent=2))
+          PY
+      - name: Commit extracted pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f assets/extracted/viewer-diagnostic.png
+          git add -A assets/extracted
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "No assets extracted"
+            exit 1
+          fi
+          git commit -m "Embed official paper page images [skip ci]"
+          git push
+      - name: Report extraction log
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "EXTRACT LOG"; tail -c 50000 /tmp/extract.log 2>/dev/null || true
+            echo "FILES"; find assets/extracted -type f -printf '%p %s bytes\n' 2>/dev/null | sort
+          } > /tmp/report.txt
+          gh api "repos/${{ github.repository }}/issues/3/comments" -f body="$(cat /tmp/report.txt)"
