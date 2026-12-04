@@ -14,6 +14,7 @@ Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server,
 
 - Works from `file://` or any static host.
 - The complete phone workflow is in-app: official paper pages and figures, answer grid, timer, flagging, review, essay, error notebook and resources.
+- Essay Studio includes a from-zero writing guide, a fully annotated beginner sample, sentence starters, and worked breakdowns of all ten official essay prompts.
 - All official resource text and all 35 paper pages are embedded for offline use.
 - Progress, essays, notes and checklists stay in this browser's `localStorage`.
 - Use **Resources & setup → Export progress** regularly. Import replaces current progress after confirmation.
@@ -68,6 +69,7 @@ Use **Download text pack** in the app to save the resource text, or save the HTM
 - Rebuilt the roadmap around the real remaining capacity: 4–5 hours on 4 Dec and about 4 hours on 5 Dec, with adjustable budget controls and 19 preparation tasks.
 - Removed the mock's “borrow a computer” instruction; the phone workflow no longer depends on a desktop or downloaded PDF.
 - Added an in-app exit for the timed essay and restored navigation after essay completion.
+- Added beginner **How to write** and **Prompt breakdowns** tabs inside Essay Studio; every official prompt can be opened directly as a timed in-app practice essay.
 - Preserved the earlier hardening: strict allowlist validation, safe corrupt-storage recovery, injection protection, corrected late-mock essay timing, Cloudflare/analytics removal, CSP, and the `findLast` fallback.
 - Kept the app single-file and runtime-build-free on purpose: portability matters more than a framework or pipeline.
 

@@ -933,6 +933,89 @@
           flex-direction: column;
         }
       }
+      .essay-tabs {
+        margin: 0 0 22px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+      }
+      .essay-tabs button {
+        flex-shrink: 0;
+      }
+      .guide-section {
+        margin-top: 28px;
+      }
+      .guide-section > h2 {
+        margin-bottom: 8px;
+      }
+      .step-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .step {
+        background: var(--soft);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .step b {
+        display: block;
+        color: var(--green);
+        font-size: 22px;
+        font-family: Georgia, serif;
+      }
+      .step span {
+        display: block;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .formula {
+        font: 20px/1.55 Georgia, serif;
+        color: var(--green);
+      }
+      .sample-text {
+        white-space: pre-wrap;
+        line-height: 1.8;
+        font-size: 15px;
+      }
+      .starter {
+        border-left: 3px solid var(--green);
+        padding: 8px 12px;
+        margin: 8px 0;
+        background: var(--soft);
+        font-size: 14px;
+      }
+      .prompt-full {
+        background: var(--soft);
+        border-radius: 12px;
+        padding: 18px;
+        line-height: 1.75;
+      }
+      .guide-list li {
+        margin-bottom: 9px;
+      }
+      .do-dont {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .do-dont .card {
+        margin: 0;
+      }
+      @media (max-width: 800px) {
+        .step-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 680px) {
+        .step-grid,
+        .do-dont {
+          grid-template-columns: 1fr;
+        }
+        .formula {
+          font-size: 18px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1360,6 +1443,241 @@
           "History is based on facts and evidence, while Literature is considered to be works of imagination. Do you agree or disagree with this distinction between History and Literature? Write a reasoned response with examples.",
         ],
       };
+      const PROMPT_LAB = [
+        {
+          short: "History vs literature",
+          prompt:
+            "History is based on facts and evidence, while Literature is considered to be works of imagination. Do you agree or disagree with this distinction between History and Literature? Write a reasoned response with examples.",
+          command:
+            "Agree or disagree with a distinction. A strong answer can accept part of it and challenge the rest.",
+          meaning:
+            "Are history and literature completely different, or do both use evidence and imagination in different proportions?",
+          thesis:
+            "The distinction is useful but not absolute: history is answerable to evidence, while literature may invent events, yet both select and interpret human experience.",
+          plan: [
+            "Define the useful part: historians cannot invent evidence, but they choose and arrange it.",
+            "Show the overlap: literature can use real events and reveal truths that a list of facts may miss.",
+            "Conclude with a boundary: interpretation is shared; freedom to invent evidence is not.",
+          ],
+          examples:
+            "Compare a documented account of Partition with a novel set during Partition. Ask what each can establish and what each helps a reader understand.",
+          objection:
+            "If the boundary blurs, history could become fiction. Answer that sources and verification still constrain the historian.",
+        },
+        {
+          short: "Science on social media",
+          prompt:
+            "Science communication has been transformed by social media, as it makes scientific research easily accessible and engaging to the masses. In your opinion, to what extent does social media retain the accuracy and reliability of scientific knowledge? Write a reasoned response and give examples as required to support your views.",
+          command:
+            "‘To what extent’ asks for a degree, not a simple yes/no. Weigh access against reliability.",
+          meaning:
+            "Does making science easy to reach also make it less accurate?",
+          thesis:
+            "Social media greatly widens access but is unreliable as a sole source because engagement incentives reward simplification, emotion and unsupported claims.",
+          plan: [
+            "Benefit: short videos and open posts can introduce research to people outside universities.",
+            "Problem: algorithms reward attention, while peer review and sample checks are slower and less visible.",
+            "Balanced response: use social media as an entry point, then verify with credible institutions and original sources.",
+          ],
+          examples:
+            "Compare a qualified communicator explaining a study’s method with an influencer calling one ingredient a miracle cure.",
+          objection:
+            "Experts also use social media to correct errors quickly. Respond that this benefit depends on verification and media literacy, not the platform alone.",
+        },
+        {
+          short: "Linguistic identity",
+          prompt:
+            "People occupy many identities, but their linguistic identity, an identity that is based on a person's association with a group of people that speaks the same language, is more prominent than all other kinds of identities. Do you agree or disagree? Write a reasoned response.",
+          command:
+            "Test the absolute phrase ‘more prominent than all other kinds’. Identity can change by situation.",
+          meaning:
+            "Does the language a person speaks always matter more than religion, region, class, gender, nation or other identities?",
+          thesis:
+            "Language is a powerful source of belonging, but it is not always dominant; its importance depends on context and interacts with other identities.",
+          plan: [
+            "Explain why language matters: it carries memory, emotion, access and group membership.",
+            "Show variation: a multilingual student may foreground different identities at home, school and online.",
+            "Avoid ranking all identities permanently; argue for a context-based understanding.",
+          ],
+          examples:
+            "A student may use one language with grandparents, another in class and a third online, without feeling less committed to any community.",
+          objection:
+            "Language can exclude people even when they share other identities. Concede this, then show that exclusion varies by setting and policy.",
+        },
+        {
+          short: "Technology for a global crisis",
+          prompt:
+            "Discuss an innovative technological solution to address at least one global crisis. Substantiate your response with scientific principles, benefits, and limitations of such a solution.",
+          command:
+            "This is not only an opinion essay. Explain one solution using science, then evaluate benefits and limits.",
+          meaning:
+            "Choose one crisis and one technology. Explain how it works, who it helps, and what could stop it from working.",
+          thesis:
+            "Solar-powered desalination can help water-scarce coastal communities, but only if energy costs, brine disposal and maintenance are addressed.",
+          plan: [
+            "Principle: photovoltaic panels supply electricity; reverse osmosis pushes water through membranes that retain salts.",
+            "Benefits: renewable energy and a new supply where freshwater is limited.",
+            "Limitations: intermittent sunlight, membrane fouling, brine impacts, cost and local maintenance.",
+          ],
+          examples:
+            "Use a clearly hypothetical coastal town and trace energy, clean water and waste brine rather than claiming a real project’s success.",
+          objection:
+            "Technology can distract from governance and unequal access. Respond that infrastructure must be paired with public oversight and fair distribution.",
+        },
+        {
+          short: "Transgender athletes and fairness",
+          prompt:
+            "Transgender people affect the fairness of sports competitions where the gender binary is the presumed norm, and sports teams are divided based on the biological sexes of the participants. Do you agree or disagree with this view? Give a reasoned response.",
+          command:
+            "Define fairness and distinguish between sports. Avoid stereotypes, sweeping claims and invented scientific evidence.",
+          meaning:
+            "How should sport balance inclusion, safety and meaningful competition when categories are organised by sex?",
+          thesis:
+            "A blanket claim is too simple; fair policies should be sport-specific, evidence-based and respectful, because competitive advantages and safety concerns vary.",
+          plan: [
+            "Explain the values in tension: equal participation, athlete safety and a credible contest.",
+            "Distinguish sports where strength or endurance may matter from those where other skills dominate.",
+            "Argue for transparent rules, relevant evidence and affected athletes being heard.",
+          ],
+          examples:
+            "Compare the demands of distance swimming and archery without assuming every athlete has the same body or history.",
+          objection:
+            "Clear categories are necessary for competition. Agree, then argue that clarity does not require humiliation or one rule for every sport.",
+        },
+        {
+          short: "Graffiti: art or vandalism?",
+          prompt:
+            "Is ‘Graffiti’ (anything written, painted, or drawn on walls or other surfaces, usually without permission and within public view) considered to be art or an act of vandalism? Which do you agree with? Provide reasons to support your response.",
+          command:
+            "Choose a position, but separate artistic value from permission, property damage and location.",
+          meaning:
+            "Can something be art and still be vandalism? Who gets to decide what belongs on a public wall?",
+          thesis:
+            "Graffiti can be art even when it is unauthorised; its artistic value and the wrong of property damage are separate questions.",
+          plan: [
+            "Define art as communication, not only objects inside galleries.",
+            "Acknowledge consent, cleaning costs and the rights of property owners.",
+            "Distinguish a thoughtful mural from a destructive tag, and consider designated public spaces.",
+          ],
+          examples:
+            "Use a peace-themed stencil or a community mural, then contrast it with damage to a home, shop or public facility.",
+          objection:
+            "Calling every mark art excuses lawbreaking. Respond that artistic merit does not erase legal responsibility.",
+        },
+        {
+          short: "Child labour",
+          prompt:
+            "Child labour may be acceptable under specific circumstances in certain countries. Do you agree or disagree? Give a reasoned response with examples to support your view.",
+          command:
+            "Separate harmful exploitation from limited, safe participation. Do not treat poverty as permission to deny education.",
+          meaning:
+            "Are there forms of children’s work that can be acceptable, and which conditions must never be crossed?",
+          thesis:
+            "Work that endangers children or displaces schooling is unacceptable; only limited, safe, supervised participation compatible with education can be defended.",
+          plan: [
+            "Set non-negotiable boundaries: no hazardous work, coercion, or loss of schooling and health.",
+            "Explain why household poverty can make a simple ban ineffective without support.",
+            "Defend education, enforcement and family income support rather than romanticising work.",
+          ],
+          examples:
+            "Contrast brief, safe help in a family shop with dangerous work in a kiln or factory. Keep the example hypothetical if you lack evidence.",
+          objection:
+            "A total ban may push work underground. Respond with protection, schooling access and support for household income.",
+        },
+        {
+          short: "Neuroscience and stigma",
+          prompt:
+            "Advancements in the field of neuroscience have a direct correlation to the reduction in the stigma around mental health in society. Do you agree or disagree with this statement? Give a reasoned response. Use examples as required to support your view.",
+          command:
+            "Challenge the phrase ‘direct correlation’. Scientific knowledge and social attitudes are related but not identical.",
+          meaning:
+            "Does understanding the brain automatically make society kinder to people with mental-health conditions?",
+          thesis:
+            "Neuroscience can reduce blame by explaining illness, but it does not automatically reduce stigma because prejudice, fear and institutional barriers also shape attitudes.",
+          plan: [
+            "Benefit: biological explanations can challenge the idea that distress is laziness or moral failure.",
+            "Limit: a scan or diagnosis does not by itself create employment, social contact or accessible care.",
+            "Add lived experience, education and anti-discrimination policy to scientific progress.",
+          ],
+          examples:
+            "Compare learning that depression involves health mechanisms with a workplace that still refuses flexible support.",
+          objection:
+            "Biological labels can make people seem permanently ‘different’. Respond that explanations must support rights and recovery, not determinism.",
+        },
+        {
+          short: "History of science",
+          prompt:
+            "History of Science is not a mere record of scientific discoveries but a lens to enhance our understanding of science as a whole. Do you agree or disagree with the view that scientific discoveries are better understood in their historical contexts?",
+          command:
+            "Explain how context improves understanding, while distinguishing that from whether a scientific claim is true.",
+          meaning:
+            "Does knowing the society, tools and debates around a discovery help us understand science better?",
+          thesis:
+            "Historical context improves understanding because discoveries depend on available instruments, institutions, questions and values, even though evidence still tests scientific claims.",
+          plan: [
+            "Context supplies instruments and prior ideas; discoveries rarely appear from nowhere.",
+            "Institutions and funding shape which questions receive attention and who can participate.",
+            "Separate two questions: whether a claim is valid, and why it emerged when and where it did.",
+          ],
+          examples:
+            "Use germ theory and sanitation, or Cold War-era space research, without turning the essay into a list of dates.",
+          objection:
+            "A true result should stand independently of its history. Agree about testing, then explain that context still reveals assumptions, uses and exclusions.",
+        },
+        {
+          short: "Generative AI and art",
+          prompt:
+            "The recent popularity of generative AI, which can create art in seconds, raises important questions about its impact on the art world. Do you believe generative AI diminishes the value of art, or does it help popularise an artist's style?",
+          command:
+            "Define ‘value’ and avoid a pure technology panic or celebration. Consider artists, audiences, consent and labour.",
+          meaning:
+            "When images become cheap to generate, what happens to originality, an artist’s style, income and public access?",
+          thesis:
+            "Generative AI does not automatically destroy artistic value, but it changes where value lies and creates unresolved problems of consent, credit and livelihoods.",
+          plan: [
+            "Possible benefit: wider experimentation and circulation of visual styles.",
+            "Possible harm: imitation at scale can detach a style from the artist and reduce commissioned work.",
+            "Distinguish the tool’s output from the human judgement, intention and context that audiences value.",
+          ],
+          examples:
+            "Compare an artist using a generator as one sketch tool with a model imitating a living artist without permission.",
+          objection:
+            "Photography also looked like a threat to art. Respond that past adaptation does not settle present questions about training data, consent and pay.",
+        },
+      ];
+
+      const ESSAY_SAMPLE = {
+        prompt: PROMPTS.practice[0],
+        note: "Assistant-written beginner sample. It is not an official Ashoka response and should not be memorised.",
+        paragraphs: [
+          {
+            label: "1 · Position + roadmap",
+            text: "Schools should prioritise cooperation, while retaining a limited role for competition. Competition can make a lesson exciting and encourage individual effort, but it cannot by itself teach students how to learn from one another. Since classrooms and workplaces both require people to share knowledge and solve problems together, cooperation deserves greater emphasis. A school that rewards only winners may motivate a few confident students while quietly discouraging many others.",
+            why: "The first sentence answers the exact question. The final sentence previews the stakes, so the reader knows where the essay is going.",
+          },
+          {
+            label: "2 · First reason + concrete example",
+            text: "First, cooperation helps students understand ideas more deeply. When learners explain a concept to a peer, they must organise what they know and notice gaps in their reasoning. During a school science project, for example, one student might collect measurements, another might question an unreliable reading, and a third might connect the results to the hypothesis. The final project is stronger because each person tests and improves the group’s thinking. A competitive ranking of those same students would not necessarily create that exchange.",
+            why: "This is not just ‘teamwork is good’. The science-project example shows how cooperation changes the thinking, then links back to the claim.",
+          },
+          {
+            label: "3 · Second, different reason",
+            text: "Second, cooperation makes success less dependent on a single examination or performance. Students bring different strengths: some write clearly, some notice patterns, and others ask practical questions. A classroom that values these contributions gives more learners a reason to participate. It also teaches a habit that matters beyond school: disagreement can improve a shared answer rather than humiliate the person who proposed it.",
+            why: "The second reason is about participation and belonging, not a repetition of deeper learning. One paragraph has one main job.",
+          },
+          {
+            label: "4 · Fair objection + response",
+            text: "One objection is that competition prepares young people for selective examinations and jobs. This objection is partly correct. A timed contest can reveal gaps in preparation and teach students to perform under pressure. Yet preparation for selection does not require every classroom activity to become a ranking. Schools can use occasional, low-stakes contests while assessing cooperation separately. The goal should be to teach students when to compete and when to combine their abilities.",
+            why: "The objection is stated fairly before it is answered. ‘Partly correct’ is a concession, not a collapse of the writer’s position.",
+          },
+          {
+            label: "5 · Conclusion without a new argument",
+            text: "Competition, then, is a useful tool but a poor foundation for the whole school experience. Cooperation should come first because it strengthens understanding, includes different abilities, and reflects the shared work students will encounter later. Schools need not abolish contests; they need to stop treating them as the only evidence of learning.",
+            why: "The conclusion returns to the opening position, gathers the reasons and sharpens the final distinction. It adds no new example.",
+          },
+        ],
+      };
+
       const LESSONS = [
         [
           "Arguments",
@@ -1976,6 +2294,8 @@ ANSWER KEY & SKILL
       let pendingPaper = null;
       let pageViewer = null;
       let keepScrollOnce = false;
+      let essayTab = "write";
+      let guidePrompt = 0;
       let toastTimer = null;
 
       function defaultDay() {
@@ -2142,10 +2462,18 @@ ANSWER KEY & SKILL
         });
         if (e.mockId !== undefined)
           assert(finite(e.mockId), "Invalid essay data.");
+        if (e.customPrompt !== undefined)
+          assert(
+            typeof e.customPrompt === "string" &&
+              e.customPrompt.length > 0 &&
+              e.customPrompt.length <= 2000,
+            "Invalid essay prompt.",
+          );
         return {
           id: e.id,
           kind: e.kind,
           prompt: e.prompt,
+          ...(e.customPrompt ? { customPrompt: e.customPrompt } : {}),
           text: e.text,
           start: e.start ?? e.deadline - 1800000,
           deadline: e.deadline,
@@ -3213,40 +3541,135 @@ ANSWER KEY & SKILL
         const e = S.essay;
         const timedMock =
           e && e.kind === "mock" && !e.finished && !e.revision;
+        const tab = timedMock ? "write" : essayTab;
+        const writing =
+          !e
+            ? `<div class="card"><span class="chip">30 MINUTES · TWO UNOFFICIAL PROMPTS</span><h2 style="margin-top:15px">Make your first attempt.</h2><p>Never written an essay? Open <b>How to write</b> first. Then choose one prompt after starting. Plan for 4 minutes, write for 21, then revise for 5.</p><div class="callout warning">The official sample-prompt PDF says minimum 250 words; the admissions page says no word limit. Follow your assessment instructions. There is no 650-word target here.</div><div class="row"><button class="btn" onclick="startEssay()">Start 30-minute essay ↗</button><button class="btn secondary" onclick="setEssayTab('guide')">Learn from zero</button><button class="btn secondary" onclick="openResource('responses')">Official samples</button></div></div>`
+            : essayWorkspace(e);
         return (
           (timedMock
             ? `<div class="exam-top"><div><b>Essay · ${esc(PAPER_INFO[(S.history.find((h) => h.id === e.mockId) || {}).paper || "paper2"].short)}</b><small>30 minutes · prompt ${e.prompt + 1}</small></div><span class="timer" data-clock="essay" role="timer" aria-live="off"></span><button class="btn secondary small" onclick="go('roadmap')">Save & exit</button></div>`
             : "") +
           pageHead(
             "The essay studio",
-            "Your ideas.<br>A little more structure.",
-            "Original writing only. Practise a reasoned position, specific examples, and a fair counterargument—not impressive vocabulary.",
+            tab === "guide"
+              ? "Your first essay.<br>One clear step at a time."
+              : tab === "prompts"
+                ? "Break the prompt.<br>Then build your answer."
+                : "Your ideas.<br>A little more structure.",
+            tab === "guide"
+              ? "A beginner’s guide with a recipe, paragraph map, sentence starters, a full sample and a breakdown of why it works."
+              : tab === "prompts"
+                ? "Choose any of the ten official sample prompts. See the real question, a possible position, an outline, examples and the strongest objection."
+                : "Original writing only. Practise a reasoned position, specific examples, and a fair counterargument—not impressive vocabulary.",
           ) +
-          (!e
-            ? `<div class="card"><span class="chip">30 MINUTES · TWO UNOFFICIAL PROMPTS</span><h2 style="margin-top:15px">Make your first attempt.</h2><p>Choose one prompt after starting. Plan for 4 minutes, write for 21, then revise for 5. Don’t read sample responses until you’ve written your own.</p><div class="callout warning">The official sample-prompt PDF says minimum 250 words; the admissions page says no word limit. Follow your assessment instructions. There is no 650-word target here.</p><div class="row"><button class="btn" onclick="startEssay()">Start 30-minute essay ↗</button><button class="btn secondary" onclick="openResource('prompts')">Official prompts</button><button class="btn secondary" onclick="openResource('responses')">Sample responses</button></div></div>`
-            : essayWorkspace(e)) +
-          essayArchive() +
+          (timedMock
+            ? ""
+            : `<div class="tabs essay-tabs" role="tablist" aria-label="Essay studio sections">${[
+                ["write", "Write"],
+                ["guide", "How to write"],
+                ["prompts", "Prompt breakdowns"],
+              ]
+                .map(
+                  ([id, label]) =>
+                    `<button role="tab" aria-selected="${tab === id}" class="${tab === id ? "selected" : ""}" onclick="setEssayTab('${id}')">${label}</button>`,
+                )
+                .join("")}</div>`) +
+          (tab === "guide"
+            ? essayGuide()
+            : tab === "prompts"
+              ? promptLab()
+              : writing) +
+          (tab === "write" ? essayArchive() : "") +
           foot()
         );
       }
 
-      function startEssay() {
+      function essayGuide() {
+        const total = ESSAY_SAMPLE.paragraphs.reduce(
+          (n, p) => n + wordcount(p.text),
+          0,
+        );
+        return `<section class="card"><span class="chip">START HERE · NO EXPERIENCE ASSUMED</span><h2 style="margin-top:14px">An essay is an answer, not a speech.</h2><p>You are answering <b>one question</b> with a position you can defend. You do not need fancy vocabulary, famous quotations or ten examples. You need a clear answer, two reasons, specific support and a fair objection.</p><div class="callout formula">I think <u>position</u> because <u>reason 1</u> and <u>reason 2</u>. Although <u>objection</u>, <u>your response</u>.</div><p><b>For this assessment:</b> 30 minutes, choose one of two prompts, in English. The official sample PDF says at least 250 words; the admissions page says no word limit. Follow your live instructions.</p></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 1 · READ THE COMMAND</span><h2>What is the prompt actually asking?</h2><div class="grid2"><div class="card"><h3>Agree / disagree</h3><p>Take a position. You may agree partly, but the reader must know where you stand. Do not spend the whole essay describing both sides.</p></div><div class="card"><h3>To what extent</h3><p>Give a degree: largely, partly, only under certain conditions. Explain what would change your answer.</p></div><div class="card"><h3>Discuss / give a reasoned response</h3><p>Explain your reasoning and examples. A list of opinions is not enough; show why your conclusion follows.</p></div><div class="card"><h3>Compare / evaluate a solution</h3><p>Define the terms and criteria. For a solution, include scientific principles, benefits <b>and</b> limitations.</p></div></div></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 2 · USE THE 30 MINUTES</span><h2>Do not start with a perfect first sentence.</h2><div class="step-grid"><div class="step"><b>0–4 min</b><span>Choose the prompt you can support. Underline its command. Write your position and two reasons in rough notes.</span></div><div class="step"><b>4–25 min</b><span>Draft the introduction, two reason paragraphs, objection and conclusion. Keep moving; do not polish every line.</span></div><div class="step"><b>25–28 min</b><span>Check that each paragraph answers the prompt. Add or explain an example if a claim is only an assertion.</span></div><div class="step"><b>28–30 min</b><span>Fix unclear sentences, missing words and repetition. Check the live word-count instruction.</span></div></div><div class="callout"><b>Choose the prompt you can explain, not the one that sounds impressive.</b> Before starting, ask: can I name two reasons, one specific example for each, and one fair objection?</div></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 3 · USE A SIMPLE MAP</span><h2>Five paragraphs, five jobs.</h2><p>This is a practice scaffold, not a rule that every good essay must follow.</p><div class="card"><div class="metricline"><span><b>1 · Introduction</b><br><small>Answer directly, define a key term if needed, preview your reasons.</small></span><b>40–70 words</b></div><div class="metricline"><span><b>2 · Reason one</b><br><small>Claim → why it is true → specific example → link to the question.</small></span><b>70–100</b></div><div class="metricline"><span><b>3 · Reason two</b><br><small>A different reason. Do not repeat paragraph 2 in new words.</small></span><b>70–100</b></div><div class="metricline"><span><b>4 · Objection + response</b><br><small>State the strongest other view fairly, concede what is true, then defend your position.</small></span><b>60–90</b></div><div class="metricline"><span><b>5 · Conclusion</b><br><small>Return to the position and gather the reasoning. No new example or argument.</small></span><b>30–50</b></div></div></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 4 · BUILD A BODY PARAGRAPH</span><h2>Point → Explain → Example → Link.</h2><div class="card"><p><b>Point:</b> Cooperation can deepen understanding.</p><p><b>Explain:</b> A student who explains an idea must organise it and discover gaps in their own reasoning.</p><p><b>Example:</b> In a science group, one student questions an odd measurement while another connects the result to the hypothesis.</p><p style="margin-bottom:0"><b>Link:</b> The example shows why the group’s discussion improves thinking, not merely why teamwork feels pleasant.</p></div><p><small>Examples can be real, historical or clearly hypothetical. Never invent statistics, studies or quotations. A modest example you explain is stronger than a famous name you only drop.</small></p></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 5 · READ A COMPLETE BEGINNER SAMPLE</span><h2>One prompt, five paragraphs, ${total} words.</h2><p>${esc(ESSAY_SAMPLE.note)}</p><div class="prompt-full"><b>Prompt:</b> ${esc(ESSAY_SAMPLE.prompt)}</div>${ESSAY_SAMPLE.paragraphs
+          .map(
+            (p, i) =>
+              `<details class="card" ${i === 0 ? "open" : ""}><summary>${esc(p.label)} · ${wordcount(p.text)} words</summary><p class="sample-text">${esc(p.text)}</p><div class="callout"><b>Why this paragraph works:</b> ${esc(p.why)}</div></details>`,
+          )
+          .join("")}<div class="row"><button class="btn" onclick="startEssay(0)">Write this prompt now ↗</button><button class="btn secondary" onclick="openResource('responses')">Read official sample responses</button></div><p><small>Official samples are useful after your own attempt. They are more advanced; do not copy their phrases or ideas into your assessment.</small></p></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 6 · BORROW THE MOVES, NOT THE SENTENCES</span><h2>Sentence starters.</h2><div class="grid2"><div class="card"><h3>Position</h3><div class="starter">I largely agree that … because …</div><div class="starter">The distinction is useful, but it is not absolute.</div><div class="starter">This is defensible only when …</div></div><div class="card"><h3>Reason + example</h3><div class="starter">The first reason is … This matters because …</div><div class="starter">For example, consider …</div><div class="starter">This shows that …, rather than merely …</div></div><div class="card"><h3>Objection + response</h3><div class="starter">A strong objection is that …</div><div class="starter">This is partly correct, especially when …</div><div class="starter">However, that objection does not settle … because …</div></div><div class="card"><h3>Conclusion</h3><div class="starter">On balance, …</div><div class="starter">The issue is therefore not whether …, but how …</div><div class="starter">For these reasons, …</div></div></div></section>
+
+        <section class="guide-section"><span class="eyebrow">STEP 7 · AVOID THE USUAL FIRST-ESSAY TRAPS</span><div class="do-dont"><div class="card"><h3>Instead of…</h3><ul class="guide-list"><li>Writing everything you know about the topic.</li><li>Giving both sides equal space but no position.</li><li>Using a memorised quotation as a substitute for reasoning.</li><li>Claiming ‘studies prove’ without a source.</li><li>Adding a new argument in the conclusion.</li></ul></div><div class="card"><h3>Check that you…</h3><ul class="guide-list"><li>Answer the exact command in the first paragraph.</li><li>Give two distinct reasons and explain each example.</li><li>State the strongest objection fairly.</li><li>Use clear sentences you would actually say.</li><li>Meet the live word-count instruction and leave time to revise.</li></ul></div></div></section>
+
+        <section class="guide-section"><div class="card soft"><span class="chip">READY FOR THE NEXT STEP?</span><h2 style="margin-top:12px">Break down all ten official sample prompts.</h2><p>Each one includes the real question, a possible thesis, a three-part outline, example directions and a fair objection.</p><button class="btn" onclick="setEssayTab('prompts')">Open prompt breakdowns ↗</button></div></section>`;
+      }
+
+      function promptLab() {
+        const p = PROMPT_LAB[guidePrompt];
+        return `<section class="card"><span class="chip">PROMPT LAB · OFFICIAL SAMPLE ${guidePrompt + 1} OF ${PROMPT_LAB.length}</span><h2 style="margin-top:14px">Break the prompt before you write.</h2><ol class="guide-list"><li><b>Circle the command:</b> agree, evaluate, discuss, compare or propose.</li><li><b>Define the key terms:</b> do not let one word carry an unclear meaning.</li><li><b>Write a one-sentence position:</b> include a condition or concession if the issue is not binary.</li><li><b>Find two reasons and an example for each.</b></li><li><b>Name the strongest objection</b> before the exam does it for you.</li></ol></section>
+        <section class="guide-section"><label class="field" for="promptLabSelect">Choose an official sample prompt</label><select id="promptLabSelect" onchange="setGuidePrompt(this.value)">${PROMPT_LAB.map(
+          (x, i) =>
+            `<option value="${i}" ${i === guidePrompt ? "selected" : ""}>${i + 1}. ${esc(x.short)}</option>`,
+        ).join("")}</select><div class="card"><span class="chip">${esc(p.short)}</span><div class="prompt-full" style="margin-top:14px">${esc(p.prompt)}</div><h3 style="margin-top:18px">What the command means</h3><p>${esc(p.command)}</p><h3>In plain English</h3><p>${esc(p.meaning)}</p><div class="callout"><b>Example position — not the only correct answer:</b><br>${esc(p.thesis)}</div><h3>A three-part outline</h3><ol class="guide-list">${p.plan
+          .map((step) => `<li>${esc(step)}</li>`)
+          .join("")}</ol><h3>Where an example could come from</h3><p>${esc(p.examples)}</p><h3>A fair objection to handle</h3><p>${esc(p.objection)}</p><div class="row"><button class="btn" onclick="startEssay(0,PROMPT_LAB[guidePrompt].prompt)">Write this prompt in 30 minutes ↗</button><button class="btn secondary" ${guidePrompt === 0 ? "disabled" : ""} onclick="setGuidePrompt(guidePrompt-1)">← Previous</button><button class="btn secondary" ${guidePrompt === PROMPT_LAB.length - 1 ? "disabled" : ""} onclick="setGuidePrompt(guidePrompt+1)">Next →</button></div></div><p><small>These prompts come from Ashoka’s official sample-prompt PDF. The actual assessment prompts will differ. Use these to practise thinking, not to memorise a ready-made essay.</small></p></section>`;
+      }
+
+      function startEssay(promptIndex = 0, customPrompt = "") {
         if (S.active && S.active.mode === "mock") {
           toast("Finish the aptitude section first.");
           go("practice");
           return;
         }
+        if (promptIndex !== 0 && promptIndex !== 1) promptIndex = 0;
+        if (typeof customPrompt !== "string") customPrompt = "";
+        customPrompt = customPrompt.trim().slice(0, 2000);
         const now = Date.now();
         S.essay = {
           id: now,
           kind: "practice",
-          prompt: 0,
+          prompt: promptIndex,
+          ...(customPrompt ? { customPrompt } : {}),
           text: "",
           start: now,
           deadline: now + 1800000,
           finished: false,
         };
+        essayTab = "write";
         save();
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function essayPromptText(e) {
+        if (e && typeof e.customPrompt === "string" && e.customPrompt)
+          return e.customPrompt;
+        return PROMPTS[e && e.kind === "mock" ? "mock" : "practice"][
+          e && (e.prompt === 0 || e.prompt === 1) ? e.prompt : 0
+        ];
+      }
+
+      function setEssayTab(tab) {
+        if (!["write", "guide", "prompts"].includes(tab)) return;
+        essayTab = tab;
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function setGuidePrompt(value) {
+        const i = Number(value);
+        if (!Number.isInteger(i) || i < 0 || i >= PROMPT_LAB.length) return;
+        guidePrompt = i;
         render();
       }
 
@@ -3256,8 +3679,21 @@ ANSWER KEY & SKILL
 
       function essayWorkspace(e) {
         const ps = PROMPTS[e.kind === "mock" ? "mock" : "practice"];
+        const promptText = essayPromptText(e);
+        const custom = typeof e.customPrompt === "string" && e.customPrompt;
         const wc = wordcount(e.text);
-        return `<div class="card"><div class="row between focusbox"><span class="chip">${e.kind === "mock" ? "OFFICIAL HISTORICAL PROMPTS · REHEARSAL" : "UNOFFICIAL PRACTICE PROMPTS"}${e.revision ? " · UNTIMED REVISION" : ""}</span>${
+        const promptBlock =
+          e.finished || e.revision || custom
+            ? `<p style="margin-top:20px"><b>Prompt:</b> ${esc(promptText)}</p>`
+            : `<label for="essayPrompt" class="field">Choose ONE prompt (the clock is already running)</label><select id="essayPrompt" onchange="S.essay.prompt=Number(this.value);save();render()">${ps
+                .map(
+                  (p, i) =>
+                    `<option value="${i}" ${e.prompt === i ? "selected" : ""}>Prompt ${i + 1}</option>`,
+                )
+                .join(
+                  "",
+                )}</select><p style="margin-top:14px;font-size:15px">${esc(promptText)}</p>`;
+        return `<div class="card"><div class="row between focusbox"><span class="chip">${custom ? "OFFICIAL SAMPLE PROMPT · TIMED PRACTICE" : e.kind === "mock" ? "OFFICIAL HISTORICAL PROMPTS · REHEARSAL" : "UNOFFICIAL PRACTICE PROMPTS"}${e.revision ? " · UNTIMED REVISION" : ""}</span>${
           e.finished
             ? '<span class="pill">' +
               (e.expired ? "TIME ENDED" : "SUBMITTED") +
@@ -3269,18 +3705,7 @@ ANSWER KEY & SKILL
           e.late && !e.revision
             ? '<div class="callout warning">The aptitude timer ended while you were away, so this essay received a fresh 30 minutes. Treat it as split practice, not a continuous rehearsal.</div>'
             : ""
-        }${
-          e.finished || e.revision
-            ? `<p style="margin-top:20px"><b>Prompt:</b> ${esc(ps[e.prompt])}</p>`
-            : `<label for="essayPrompt" class="field">Choose ONE prompt (the clock is already running)</label><select id="essayPrompt" onchange="S.essay.prompt=Number(this.value);save();render()">${ps
-                .map(
-                  (p, i) =>
-                    `<option value="${i}" ${e.prompt === i ? "selected" : ""}>Prompt ${i + 1}</option>`,
-                )
-                .join(
-                  "",
-                )}</select><p style="margin-top:14px;font-size:15px">${esc(ps[e.prompt])}</p>`
-        }${
+        }${promptBlock}${
           e.kind !== "mock" && !e.finished
             ? "<details><summary>Optional practice scaffold (not for the exam)</summary><p>Position → reason + example → reason + example → counterargument + response → conclusion.<br>0–4 plan · 4–25 write · 25–30 revise.</p></details>"
             : ""
@@ -3388,7 +3813,7 @@ ANSWER KEY & SKILL
               .reverse()
               .map(
                 (e) =>
-                  `<details class="card"><summary>${e.kind === "mock" ? "Rehearsal essay" : "Practice essay"} · ${e.revision ? "untimed revision" : "timed draft"} · ${wordcount(e.text)} words</summary><p>${esc(PROMPTS[e.kind === "mock" ? "mock" : "practice"][e.prompt])}</p><p style="white-space:pre-wrap">${esc(e.text)}</p></details>`,
+                  `<details class="card"><summary>${e.kind === "mock" ? "Rehearsal essay" : "Practice essay"} · ${e.revision ? "untimed revision" : "timed draft"} · ${wordcount(e.text)} words</summary><p>${esc(essayPromptText(e))}</p><p style="white-space:pre-wrap">${esc(e.text)}</p></details>`,
               )
               .join("")}`
           : "";
@@ -3410,7 +3835,7 @@ ANSWER KEY & SKILL
         const e = S.essay;
         download(
           "ashoka-essay-" + (e.revision ? "revision" : "timed") + ".txt",
-          PROMPTS[e.kind === "mock" ? "mock" : "practice"][e.prompt] +
+          essayPromptText(e) +
             "\n\n" +
             e.text +
             "\n\n" +
