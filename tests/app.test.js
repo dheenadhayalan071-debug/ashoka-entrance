@@ -12,14 +12,18 @@ const appScript = scripts.find((s) => /const KEY\s*=/.test(s));
 
 const API = `;globalThis.__API__ = {
   BANK, MOCKKEY, PAPER_KEYS, PAPER_INFO, PAPER_PAGES, OFFICIAL, RES, PROMPTS, LESSONS,
+  PROMPT_LAB, ESSAY_SAMPLE, essayPromptText, wordcount,
   validate, blank, render, tick, submitQuiz, finishEssay, doneCount, totalCount,
   startQuiz, startPaper, beginPaper, cancelPaper, openPaperPage, jumpQuestion,
   act, openResource, closeResource, load, save, findLast, shuffle,
+  startEssay, setEssayTab, setGuidePrompt,
   catStats, weakestCat,
   get S() { return S; }, set S(v) { S = v; },
   get reader() { return reader; }, get recovered() { return recovered; },
   get pendingPaper() { return pendingPaper; },
   get pageViewer() { return pageViewer; },
+  get essayTab() { return essayTab; },
+  get guidePrompt() { return guidePrompt; },
   get storageOK() { return storageOK; }
 };`;
 
@@ -446,4 +450,116 @@ test("mock essay has an in-app exit and returns navigation after finishing", () 
   api.finishEssay(false);
   api.render();
   assert.equal(document.body.classList.contains("exam"), false);
+});
+
+test("Essay Studio teaches a complete beginner with a worked sample", () => {
+  const { api, document } = loadApp();
+  api.S.view = "essay";
+  api.setEssayTab("guide");
+  assert.equal(api.essayTab, "guide");
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /How to write/);
+  assert.match(app, /NO EXPERIENCE ASSUMED/);
+  assert.match(app, /Point → Explain → Example → Link/);
+  assert.match(app, /Five paragraphs, five jobs/);
+  assert.match(app, /Sentence starters/);
+  assert.match(app, /Schools should prioritise cooperation/);
+  assert.ok(api.ESSAY_SAMPLE.paragraphs.length >= 5);
+  const words = api.ESSAY_SAMPLE.paragraphs.reduce(
+    (n, p) => n + api.wordcount(p.text),
+    0,
+  );
+  assert.ok(words >= 300, `sample should be full length, got ${words}`);
+  assert.match(app, /Assistant-written beginner sample/);
+  assert.doesNotMatch(app, /target="_blank"/);
+  assert.doesNotMatch(app, /<script[^>]+src=/i);
+});
+
+test("all ten official prompts have a beginner breakdown", () => {
+  const { api, document } = loadApp();
+  assert.equal(api.PROMPT_LAB.length, 10);
+  assert.equal(new Set(api.PROMPT_LAB.map((p) => p.prompt)).size, 10);
+  for (const item of api.PROMPT_LAB) {
+    assert.ok(item.prompt.length > 80);
+    assert.ok(item.thesis.length > 60);
+    assert.ok(item.meaning.length > 40);
+    assert.ok(item.examples.length > 40);
+    assert.ok(item.objection.length > 40);
+    assert.ok(Array.isArray(item.plan) && item.plan.length === 3);
+    assert.ok(api.RES.prompts.text.includes(item.prompt.slice(0, 45)));
+  }
+  api.S.view = "essay";
+  api.setGuidePrompt(9);
+  api.setEssayTab("prompts");
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /OFFICIAL SAMPLE 10 OF 10/);
+  assert.match(app, /Generative AI and art/);
+  assert.match(app, /Example position/);
+  assert.match(app, /A three-part outline/);
+  assert.doesNotMatch(app, /target="_blank"/);
+});
+
+test("prompt breakdown starts a timed essay with the exact official prompt", () => {
+  const { api, document } = loadApp();
+  api.S.view = "essay";
+  api.setGuidePrompt(5);
+  api.setEssayTab("prompts");
+  api.startEssay(0, api.PROMPT_LAB[5].prompt);
+  assert.equal(api.essayTab, "write");
+  assert.equal(api.S.essay.customPrompt, api.PROMPT_LAB[5].prompt);
+  assert.equal(api.essayPromptText(api.S.essay), api.PROMPT_LAB[5].prompt);
+  assert.equal(Math.round((api.S.essay.deadline - Date.now()) / 60000), 30);
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /OFFICIAL SAMPLE PROMPT · TIMED PRACTICE/);
+  assert.match(app, /Graffiti/);
+  const restored = api.validate(JSON.parse(JSON.stringify(api.S)));
+  assert.equal(restored.essay.customPrompt, api.PROMPT_LAB[5].prompt);
+});
+
+test("validator rejects malformed custom essay prompts", () => {
+  const { api } = loadApp();
+  const base = {
+    ...blankBackup(),
+    essay: {
+      id: 1,
+      kind: "practice",
+      prompt: 0,
+      customPrompt: "Valid prompt",
+      text: "",
+      deadline: Date.now() + 1000,
+      finished: false,
+    },
+  };
+  assert.equal(
+    api.validate(base).essay.customPrompt,
+    "Valid prompt",
+  );
+  assert.throws(
+    () => api.validate({ ...base, essay: { ...base.essay, customPrompt: "" } }),
+    /Invalid essay prompt/,
+  );
+  assert.throws(
+    () =>
+      api.validate({
+        ...base,
+        essay: { ...base.essay, customPrompt: "x".repeat(2001) },
+      }),
+    /Invalid essay prompt/,
+  );
+});
+
+test("timed mock keeps the essay focused without teaching tabs", () => {
+  const { api, document } = loadApp();
+  api.startPaper("paper2");
+  api.beginPaper();
+  api.S.active.answers = Object.fromEntries(
+    api.PAPER_KEYS.paper2.map((key, i) => [i, key]),
+  );
+  api.submitQuiz(false);
+  api.setEssayTab("guide");
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.doesNotMatch(app, /Essay studio sections/);
+  assert.match(app, /Save & exit/);
 });
