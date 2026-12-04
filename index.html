@@ -2650,10 +2650,11 @@ ANSWER KEY & SKILL
 
       function budgetOptions(selected) {
         return [240, 270, 300]
-          .map(
-            (m) =>
-              `<option value="${m}" ${selected === m ? "selected" : ""}>${m / 60}${m % 60 ? "½" : ""} hours</option>`,
-          )
+          .map((m) => {
+            const label =
+              m % 60 ? `${Math.floor(m / 60)}½` : String(m / 60);
+            return `<option value="${m}" ${selected === m ? "selected" : ""}>${label} hours</option>`;
+          })
           .join("");
       }
 
