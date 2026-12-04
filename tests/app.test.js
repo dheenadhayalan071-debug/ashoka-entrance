@@ -11,10 +11,12 @@ const resourceScript = scripts.find((s) => /const RES\s*=/.test(s));
 const appScript = scripts.find((s) => /const KEY\s*=/.test(s));
 
 const API = `;globalThis.__API__ = {
-  BANK, MOCKKEY, PAPER_KEYS, PAPER_INFO, PAPER_PAGES, OFFICIAL, RES, PROMPTS, LESSONS,
+  BANK, MOCKKEY, PAPER_KEYS, PAPER_INFO, PAPER_PAGES, PAPER_QUESTIONS,
+  PAPER_FIGURES, OFFICIAL, RES, PROMPTS, LESSONS,
   PROMPT_LAB, ESSAY_SAMPLE, essayPromptText, wordcount,
   validate, blank, render, tick, submitQuiz, finishEssay, doneCount, totalCount,
   startQuiz, startPaper, beginPaper, cancelPaper, openPaperPage, jumpQuestion,
+  answer, saveNext, markReviewNext, clearAnswer, exitExam, reviewMock, examHall,
   act, openResource, closeResource, load, save, findLast, shuffle,
   startEssay, setEssayTab, setGuidePrompt,
   catStats, weakestCat,
@@ -139,7 +141,7 @@ function blankBackup() {
   };
 }
 
-test("app boots with six navigation items and no external scripts", () => {
+test("app boots with the exam hall in the navigation and no external scripts", () => {
   const { api } = loadApp();
   assert.equal(api.blank().version, 1);
   assert.equal(api.doneCount(), 0);
@@ -367,8 +369,10 @@ test("official paper pages are embedded and open without a new tab", () => {
   );
   api.render();
   const app = document.querySelector("#app").innerHTML;
-  assert.match(app, /data:image\/webp;base64,/);
-  assert.match(app, /PAGE 1 \/ 16/);
+  assert.match(app, /class="cbt"/);
+  assert.match(app, /Question <b>1<\/b> of 40/);
+  assert.match(app, /Question Palette/);
+  assert.doesNotMatch(app, /PAGE 1 \/ 16/);
   assert.doesNotMatch(app, /target="_blank"/);
   assert.ok(document.body.classList.contains("exam"));
 });
@@ -408,7 +412,7 @@ test("question jumps follow the embedded page map", () => {
   api.jumpQuestion(39);
   assert.equal(api.S.active.page, 16);
   api.startPaper("paper1"); // current exam wins instead of opening a second one
-  assert.equal(api.S.view, "practice");
+  assert.equal(api.S.view, "exam");
 });
 
 test("official question review opens an in-app page viewer", () => {
@@ -562,4 +566,163 @@ test("timed mock keeps the essay focused without teaching tabs", () => {
   const app = document.querySelector("#app").innerHTML;
   assert.doesNotMatch(app, /Essay studio sections/);
   assert.match(app, /Save & exit/);
+});
+
+
+test("exam hall is a separate CBT destination with both official papers", () => {
+  const { api, document } = loadApp();
+  api.S.view = "exam";
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(document.querySelector("#nav").innerHTML, /Exam hall/);
+  assert.match(app, /A real test\./);
+  assert.match(app, /Not a PDF viewer/);
+  assert.match(app, /Enter Paper 1/);
+  assert.match(app, /Enter Paper 2/);
+  assert.doesNotMatch(app, /target="_blank"/);
+});
+
+test("exam instructions precede the clock and the CBT screen shows one question", () => {
+  const { api, document } = loadApp();
+  api.startPaper("paper1");
+  assert.equal(api.S.view, "exam");
+  api.render();
+  let app = document.querySelector("#app").innerHTML;
+  assert.match(app, /General Instructions/);
+  assert.match(app, /I am ready to begin/);
+  assert.match(app, /90/);
+  assert.match(app, /40/);
+  assert.equal(api.S.active, null);
+
+  api.beginPaper();
+  api.render();
+  app = document.querySelector("#app").innerHTML;
+  assert.match(app, /class="cbt"/);
+  assert.match(app, /Question <b>1<\/b> of 40/);
+  assert.match(app, /TOP view/);
+  assert.match(app, /role="radiogroup"/);
+  assert.match(app, /Save &amp; Next/);
+  assert.match(app, /Mark for Review &amp; Next/);
+  assert.match(app, /Clear Response/);
+  assert.match(app, /Submit Test/);
+  assert.match(app, /A\.<\/span>/);
+  assert.doesNotMatch(app, /PAGE 1 \/ 16/);
+  assert.equal((app.match(/class="cbt-stem"/g) || []).length, 1);
+});
+
+test("CBT answer, review, clear and palette states are tracked", () => {
+  const { api, document } = loadApp();
+  api.startPaper("paper2");
+  api.beginPaper();
+  api.answer(2);
+  assert.equal(api.S.active.answers[0], 2);
+  assert.equal(api.S.active.seen[0], true);
+  api.saveNext();
+  assert.equal(api.S.active.pos, 1);
+  assert.equal(api.S.active.seen[1], true);
+  api.markReviewNext();
+  assert.equal(api.S.active.flags[1], true);
+  assert.equal(api.S.active.pos, 2);
+  api.answer(1);
+  api.clearAnswer();
+  assert.equal(api.S.active.answers[2], undefined);
+  api.jumpQuestion(0);
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /answered/);
+  assert.match(app, /review/);
+  assert.match(app, /Not answered/);
+  assert.match(app, /Question <b>1<\/b> of 40/);
+});
+
+test("all 80 CBT questions and 25 official figure crops are embedded", () => {
+  const { api } = loadApp();
+  let figures = 0;
+  for (const paper of ["paper1", "paper2"]) {
+    assert.equal(api.PAPER_QUESTIONS[paper].length, 40);
+    for (const item of api.PAPER_QUESTIONS[paper]) {
+      assert.ok(item.q.length > 15);
+      assert.equal(item.options.length, 4);
+      assert.ok(item.options.every((option) => option.length > 0));
+    }
+    for (const crops of Object.values(api.PAPER_FIGURES[paper])) {
+      figures += crops.length;
+      for (const src of crops) {
+        assert.match(src, /^data:image\/webp;base64,/);
+      }
+    }
+  }
+  assert.equal(figures, 25);
+});
+
+test("recent exam review returns to the saved in-app result", () => {
+  const { api } = loadApp();
+  const entry = validHistoryEntry({
+    id: 7788,
+    mode: "mock",
+    paper: "paper1",
+    ids: Array.from({ length: 40 }, (_, i) => i),
+    answers: { 0: apiSafeKey(0) },
+    score: 1,
+    end: Date.now(),
+  });
+  api.S.history.push(entry);
+  api.S.view = "exam";
+  api.reviewMock(7788);
+  assert.equal(api.S.lastResult, 7788);
+  assert.equal(api.S.view, "practice");
+});
+
+function apiSafeKey(i) {
+  return i % 4;
+}
+
+test("a complete CBT paper flows into the essay and back to review", () => {
+  const { api, document } = loadApp();
+  api.startPaper("paper1");
+  api.beginPaper();
+  for (let i = 0; i < 40; i++) {
+    if (i === 7 || i === 23 || i === 36) api.jumpQuestion(i);
+    api.answer(api.PAPER_KEYS.paper1[i]);
+    if (i === 12) api.markReviewNext();
+    else api.saveNext();
+  }
+  assert.equal(api.S.active.pos, 39);
+  assert.equal(Object.keys(api.S.active.answers).length, 40);
+  api.submitQuiz(false);
+  assert.equal(api.S.active, null);
+  assert.equal(api.S.history.at(-1).score, 40);
+  assert.equal(api.S.essay.kind, "mock");
+  assert.equal(api.S.view, "essay");
+  api.finishEssay(false);
+  api.render();
+  assert.equal(api.S.essay.finished, true);
+  assert.equal(document.body.classList.contains("exam"), false);
+});
+
+test("a legacy active mock resumes in the CBT with its current question visited", () => {
+  const { api } = loadApp();
+  const now = Date.now();
+  const legacy = {
+    ...blankBackup(),
+    active: {
+      id: now - 1000,
+      mode: "mock",
+      paper: "paper1",
+      cat: "Mixed",
+      ids: Array.from({ length: 40 }, (_, i) => i),
+      answers: { 0: 1 },
+      flags: {},
+      confidence: {},
+      pos: 6,
+      page: 4,
+      start: now - 10000,
+      deadline: now + 5000000,
+      duration: 5400,
+    },
+  };
+  const restored = api.validate(legacy);
+  assert.equal(restored.active.pos, 6);
+  assert.equal(restored.active.seen[6], true);
+  assert.equal(restored.active.seen[0], undefined);
 });

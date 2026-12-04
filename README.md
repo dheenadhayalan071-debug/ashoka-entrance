@@ -13,7 +13,7 @@ Vercel serves the repository as a static site with no build command. `index.html
 Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, account, analytics, or runtime network dependency.
 
 - Works from `file://` or any static host.
-- The complete phone workflow is in-app: official paper pages and figures, answer grid, timer, flagging, review, essay, error notebook and resources.
+- The complete phone workflow is in-app: a computer-based Exam hall, official figures, question palette, timer, review, essay, error notebook and resources.
 - Essay Studio includes a from-zero writing guide, a fully annotated beginner sample, sentence starters, and worked breakdowns of all ten official essay prompts.
 - All official resource text and all 35 paper pages are embedded for offline use.
 - Progress, essays, notes and checklists stay in this browser's `localStorage`.
@@ -32,17 +32,20 @@ The roadmap is generated from the actual date and the available capacity, not a 
 
 The budget controls on the roadmap recalculate the planned/buffer labels. `totalCount()` covers only the 19 preparation tasks; exam-day logistics are not counted as study work. A saved state from the earlier 3–6 Dec version is migrated to the new two-day plan without discarding history, notes or essays.
 
-## Mobile exam environment
+## Computer-based Exam hall
 
-**Practice room → Open Paper 1 exam / Open Paper 2 exam** opens an instruction screen and then the in-app exam. It does not open a PDF, browser tab or external viewer.
+The **Exam hall** tab is a real exam environment, not a PDF page with an answer grid underneath. It opens a general-instructions screen, then runs one official question per screen with the CBT controls a candidate expects:
 
-- Official pages are embedded as WebP data URLs at 1000 px wide, so diagrams remain visible.
-- The page map follows the official question layout; tap a page to zoom and rotate the phone for a wider view.
-- A–D answer buttons, clear, flag, uncertainty, question grid, previous/next and page controls stay inside the app.
-- The 90-minute aptitude deadline is absolute and continues across reloads/backgrounding.
-- Submission starts the 30-minute essay inside the app. The mock essay has a **Save & exit** control; finishing it restores normal navigation.
-- Review and error-notebook entries reopen the embedded question/figure page in an in-app viewer, not the original PDF.
-- Paper 1 uses the Paper 1 official key and Paper 2 uses the Paper 2 official key. Old mock history without a `paper` field remains Paper 2-compatible.
+- Candidate header, section label, marks and a persistent 90-minute countdown.
+- One question at a time with its official diagram/figure cropped from the paper.
+- **Save & Next**, **Mark for Review & Next**, **Clear Response**, question palette and **Submit Test**.
+- Palette states for not visited, not answered, answered, and marked for review (including answered-and-marked).
+- Direct question-number navigation, mobile sticky controls, and a distraction-free layout that hides study navigation while the exam is running.
+- Automatic handoff to the 30-minute On-the-Spot Essay after aptitude; the mock essay has **Save & exit**.
+
+Papers 1 and 2 are separate 40-question CBT exams. Paper 1 uses Paper 1's official key; Paper 2 uses Paper 2's key. Old mock history without a `paper` field remains Paper 2-compatible. The original 35 official paper pages are still embedded for in-app review and resources; they are no longer shown as the live exam screen, so a candidate sees one question at a time just as in a CBT. Review and error-notebook entries reopen the original embedded question/figure page without a new tab.
+
+The 90-minute aptitude deadline is absolute and continues across reloads/backgrounding. No PDF, browser tab, external viewer or computer is needed.
 
 ## Resource availability (checked 4 Dec 2026)
 
@@ -63,7 +66,8 @@ Use **Download text pack** in the app to save the resource text, or save the HTM
 
 ## What changed in this revision
 
-- Replaced external PDF/browser-tab paper opening with a mobile in-app exam environment.
+- Replaced the generic “e-exam” presentation with a dedicated **Exam hall** tab and a CBT-style, one-question-per-screen environment.
+- Rebuilt both official papers as 80 structured CBT questions with 25 cropped official figures, realistic exam controls, question-palette states and instructions.
 - Embedded all 35 official paper pages, including diagrams, with per-question page mapping and an in-app zoom/review viewer.
 - Added Paper 1 to the exam workflow with its own official answer key while keeping Paper 2 as the default mock/rehearsal and backwards-compatible history.
 - Rebuilt the roadmap around the real remaining capacity: 4–5 hours on 4 Dec and about 4 hours on 5 Dec, with adjustable budget controls and 19 preparation tasks.
@@ -83,7 +87,7 @@ npm test
 node --test tests/*.test.js
 ```
 
-The suite loads the actual HTML in a VM with a DOM/localStorage stub and covers validation, recovery, timer handoffs, both answer keys, page mapping, embedded page images, mobile exam controls, in-app review, legacy migration, progress, targeted drills, resources, and the `findLast` fallback. CI runs the same command on pushes and pull requests.
+The suite loads the actual HTML in a VM with a DOM/localStorage stub and covers validation, recovery, timer handoffs, both answer keys, CBT question/figure data, exam navigation and answer states, embedded page images, in-app review, legacy migration, progress, targeted drills, resources, and the `findLast` fallback. CI runs the same command on pushes and pull requests.
 
 For a browser-like smoke test of the phone workflow, the development sandbox also ran the app in JSDOM: open paper → begin → answer/flag → jump to a figure page → submit → essay → exit/finish → reopen question image → resource-shelf exam entry. This is not committed because it uses a temporary local JSDOM install.
 
@@ -95,7 +99,9 @@ The app itself has no build step. If the extracted page images are refreshed, re
 python3 scripts/build.py
 ```
 
-The script reads `assets/extracted/paper1-page-*.webp` and `assets/extracted/paper2-page-*.webp`, embeds them as data URLs, and updates both entry points. `assets/extracted/manifest.json` records the official PDF sources and page counts.
+The script reads `assets/extracted/paper1-page-*.webp` and `assets/extracted/paper2-page-*.webp`, embeds them as data URLs, and updates both entry points. It also embeds `assets/exam/questions.json` and the figure crops listed in `assets/exam/figures.json`. `assets/extracted/manifest.json` records the official PDF sources and page counts.
+
+To rebuild the structured CBT data and figure crops from the extracted official page maps, run `python3 scripts/build_exam.py` before `python3 scripts/build.py`.
 
 ## Data model and recovery
 
