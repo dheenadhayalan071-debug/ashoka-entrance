@@ -1,0 +1,12 @@
+{
+  "name": "ashoka-sprint-personal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal phone-first Ashoka AAA/OSE Final 180 prep room. Six-task sprint, adaptive maths, CBT mock, paragraph repair, active recall and optional Groq coach.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

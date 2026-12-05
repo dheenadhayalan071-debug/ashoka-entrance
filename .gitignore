@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+.nyc_output/
+*.log
+.env
+.DS_Store
+Thumbs.db
+image-search/
