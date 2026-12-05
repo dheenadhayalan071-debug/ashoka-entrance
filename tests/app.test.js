@@ -24,7 +24,8 @@ const API = `;globalThis.__API__ = {
   startMath, answerMath, nextMath, setMathConfidence, mathLab,
   weakestMathCat, mathCategoryStats, bankItem,
   answerRepair, moveRepair, learn, revealRecall, rateRecall,
-  aiCoach, localCoach, sendAI, setAIKey, scrollAI, finalSheet, resources,
+  aiCoach, localCoach, sendAI, setAIKey, testAIConnection, scrollAI,
+  finalSheet, resources, rewardPop, updateGameHud, currentStreak, toggleTask,
   get S() { return S; }, set S(v) { S = v; },
   get ai() { return ai; }, get repairIndex() { return repairIndex; },
   get recallIndex() { return recallIndex; },
@@ -917,4 +918,68 @@ test("optional Groq request goes only to the allowed endpoint and keeps the key 
   assert.match(app, /Use one hint, then answer/);
   assert.doesNotMatch(app, /<script>alert\("xss"\)/);
   assert.match(app, /&lt;script&gt;alert/);
+});
+
+test("Groq connection test verifies the pasted key and selected model", async () => {
+  const { api, context, document } = loadApp();
+  const calls = [];
+  context.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      json: async () => ({ data: [{ id: api.AI_MODELS[0] }] }),
+    };
+  };
+  api.setAIKey("gsk_test_connection_secret");
+  api.S.view = "ai";
+  api.render();
+  assert.match(document.querySelector("#app").innerHTML, /Test connection/);
+  await api.testAIConnection();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.groq.com/openai/v1/models");
+  assert.equal(
+    calls[0].options.headers.Authorization,
+    "Bearer gsk_test_connection_secret",
+  );
+  assert.equal(api.ai.connection, "verified");
+  assert.match(
+    document.querySelector("#app").innerHTML,
+    /GROQ CONNECTION VERIFIED/,
+  );
+  assert.doesNotMatch(JSON.stringify(api.S), /gsk_test_connection_secret/);
+});
+
+test("colour quest HUD, quest map and rewards render without changing task count", () => {
+  const { api, document } = loadApp();
+  api.render();
+  const hud = document.querySelector("#gameHud").innerHTML;
+  assert.match(hud, /LVL 1/);
+  assert.match(hud, /🐣/);
+  assert.match(hud, /🔥 0/);
+  const app = document.querySelector("#app").innerHTML;
+  assert.equal((app.match(/class="quest-step/g) || []).length, 6);
+  assert.match(app, /quest-marker/);
+  assert.match(app, /--quest:/);
+  api.toggleTask(0, true);
+  assert.equal(api.doneCount(), 1);
+  assert.equal(api.totalCount(), 6);
+  assert.ok(document.querySelector("#fx").innerHTML !== undefined);
+});
+
+test("maths and recall interactions expose hit feedback and XP rewards", () => {
+  const { api, document } = loadApp();
+  api.startMath("boss");
+  api.render();
+  let app = document.querySelector("#app").innerHTML;
+  assert.match(app, /👾/);
+  assert.match(app, /BOSS HP/);
+  const item = api.bankItem(api.S.active.ids[api.S.active.pos]);
+  api.answerMath(item.correct);
+  app = document.querySelector("#app").innerHTML;
+  assert.match(app, /math-card hit/);
+  assert.match(app, /boss-face hit/);
+  api.S.view = "learn";
+  api.revealRecall();
+  api.rateRecall(true);
+  assert.equal(api.S.recall.r0, 1);
 });

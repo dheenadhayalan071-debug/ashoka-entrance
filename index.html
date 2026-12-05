@@ -2224,6 +2224,608 @@
           transition: none !important;
         }
       }
+      /* Colour Quest · playful game layer without changing exam mechanics */
+      :root {
+        --violet: #7057d9;
+        --purple: #9a5bd6;
+        --blue: #347fda;
+        --pink: #db528c;
+        --gold: #f2b84b;
+        --aqua: #1da6a0;
+        --game-shadow: 0 12px 32px #28345a12;
+      }
+      body {
+        background:
+          radial-gradient(circle at 8% 4%, #efe6ff 0, transparent 28%),
+          radial-gradient(circle at 94% 12%, #dff6ff 0, transparent 26%),
+          radial-gradient(circle at 60% 100%, #fff0d8 0, transparent 30%),
+          var(--bg);
+        background-attachment: fixed;
+      }
+      body:before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background-image:
+          radial-gradient(#7057d922 1.2px, transparent 1.2px),
+          radial-gradient(#1da6a018 1.2px, transparent 1.2px);
+        background-position:
+          0 0,
+          14px 14px;
+        background-size: 28px 28px;
+        mask-image: linear-gradient(to bottom, black, transparent 72%);
+      }
+      header,
+      .layout,
+      .notice {
+        position: relative;
+        z-index: 1;
+      }
+      header {
+        background: #fffef2e8;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 3px 0 #7057d914;
+      }
+      .brand .mark {
+        background: linear-gradient(145deg, #7057d9, #db528c);
+        color: white;
+        box-shadow: 0 5px 14px #7057d93d;
+        transition: transform 0.25s ease;
+      }
+      .brand:hover .mark {
+        transform: rotate(-10deg) scale(1.08);
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .game-hud {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 11px 5px 6px;
+        border-radius: 40px;
+        background: #20243c;
+        color: white;
+        box-shadow: 0 5px 15px #20243c26;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .hud-avatar {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #ffe49a, #ff9d7a);
+        font-size: 18px;
+      }
+      .hud-level {
+        color: #ffe083;
+        letter-spacing: 0.5px;
+      }
+      .hud-xp {
+        color: #d9d3ff;
+      }
+      .hud-streak {
+        padding-left: 7px;
+        border-left: 1px solid #ffffff28;
+        color: #ffc5a6;
+      }
+      aside {
+        background: #ffffff54;
+      }
+      nav button {
+        position: relative;
+        transition:
+          transform 0.16s ease,
+          background 0.16s ease;
+      }
+      nav button:hover {
+        transform: translateX(3px);
+        background: var(--navbg);
+        color: var(--nav);
+      }
+      nav button span {
+        display: inline-grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        margin-right: 3px;
+        border-radius: 9px;
+        background: var(--navbg);
+        color: var(--nav);
+        font-size: 15px;
+      }
+      nav button.active {
+        background: var(--nav);
+        color: white;
+        box-shadow: 0 6px 16px #33415d24;
+      }
+      nav button.active span {
+        background: #ffffff26;
+        color: white;
+      }
+      .btn {
+        border-radius: 11px;
+        box-shadow: 0 3px 0 #173a3028;
+        transition:
+          transform 0.13s ease,
+          box-shadow 0.13s ease,
+          filter 0.13s ease;
+      }
+      .btn:not(:disabled):hover {
+        transform: translateY(-2px);
+        filter: saturate(1.1);
+        box-shadow: 0 6px 0 #173a301c;
+      }
+      .btn:not(:disabled):active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #173a3020;
+      }
+      .btn.secondary {
+        box-shadow: 0 3px 0 #34445c12;
+      }
+      .card {
+        border-color: #ffffffb8;
+        box-shadow: var(--game-shadow);
+      }
+      .sprint-hero {
+        background:
+          radial-gradient(circle at 88% 18%, #f7cf6a3d 0 8%, transparent 8.5%),
+          linear-gradient(125deg, #173e34, #285b4b 42%, #7153a4 100%);
+        box-shadow: 0 18px 40px #36456b24;
+      }
+      .math-hero {
+        background:
+          radial-gradient(circle at 80% 18%, #f5c9ff36, transparent 28%),
+          linear-gradient(130deg, #2d2557, #62459b 55%, #8655b5);
+      }
+      .repair-hero {
+        background: linear-gradient(130deg, #713351, #ba5373 55%, #df8367);
+      }
+      .ai-hero {
+        background: linear-gradient(130deg, #153e64, #2672a8 55%, #1a9aa0);
+      }
+      .sprint-hero:after,
+      .math-hero:after {
+        width: 290px;
+        height: 290px;
+        border: 26px solid #ffffff09;
+        animation: slowSpin 24s linear infinite;
+      }
+      @keyframes slowSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .countdown {
+        background: linear-gradient(160deg, #ffffff1c, #ffffff08);
+        box-shadow: inset 0 0 30px #ffffff0b;
+      }
+      .countdown b {
+        text-shadow: 0 4px 18px #d9ee9d38;
+      }
+      .stats .stat:nth-child(1) {
+        border-top: 4px solid var(--violet);
+      }
+      .stats .stat:nth-child(2) {
+        border-top: 4px solid var(--purple);
+      }
+      .stats .stat:nth-child(3) {
+        border-top: 4px solid var(--blue);
+      }
+      .stat {
+        transition:
+          transform 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .stat:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--game-shadow);
+      }
+      .xp-row {
+        border: 1px solid #ffffff;
+        background: linear-gradient(100deg, #ffffff, #f3efff);
+        box-shadow: var(--game-shadow);
+      }
+      .xp-title {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .level-avatar {
+        display: grid;
+        place-items: center;
+        flex: 0 0 45px;
+        height: 45px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #ffe7a1, #ffc6b5);
+        font-size: 27px;
+        box-shadow: 0 4px 10px #df8d6730;
+      }
+      .xp-track {
+        height: 13px;
+        background: #e7e1f6;
+        box-shadow: inset 0 2px 4px #31235a12;
+      }
+      .xp-track i {
+        background: linear-gradient(90deg, #7057d9, #db528c, #f2b84b);
+        position: relative;
+      }
+      .xp-track i:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, #ffffff70 45%, transparent 70%);
+        animation: shine 2.2s linear infinite;
+      }
+      @keyframes shine {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(100%);
+        }
+      }
+      .quest-map {
+        position: relative;
+        margin-top: 12px;
+      }
+      .quest-step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 43px minmax(0, 1fr);
+        gap: 10px;
+        padding-bottom: 10px;
+      }
+      .quest-step:before {
+        content: "";
+        position: absolute;
+        left: 20px;
+        top: 42px;
+        bottom: -2px;
+        width: 3px;
+        border-radius: 3px;
+        background: #dcd8e8;
+      }
+      .quest-step:last-child:before {
+        display: none;
+      }
+      .quest-step.complete:before {
+        background: var(--quest);
+      }
+      .quest-marker {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border: 2px solid var(--quest);
+        border-radius: 14px;
+        background: var(--quest-bg);
+        color: var(--quest);
+        font-weight: 900;
+        box-shadow: 0 4px 10px #33415d12;
+      }
+      .quest-step.complete .quest-marker {
+        background: var(--quest);
+        color: white;
+      }
+      .quest-step.active .quest-marker {
+        animation: markerBounce 1.2s ease-in-out infinite;
+        box-shadow: 0 0 0 6px var(--quest-bg);
+      }
+      @keyframes markerBounce {
+        50% {
+          transform: translateY(-4px) rotate(3deg);
+        }
+      }
+      .quest-step .sprint-task {
+        margin: 0;
+        border: 1px solid #e4e2ec;
+        border-left: 4px solid var(--quest);
+        border-radius: 12px;
+        background: #ffffffeb;
+        box-shadow: 0 5px 16px #27345a0a;
+      }
+      .quest-step.active .sprint-task {
+        box-shadow: 0 9px 24px #40306c18;
+        transform: translateX(2px);
+      }
+      .quest-step .time-pill {
+        color: var(--quest);
+        background: var(--quest-bg);
+      }
+      .quest-step .linkbtn {
+        color: var(--quest);
+      }
+      .boss-card {
+        background:
+          radial-gradient(circle at 92% 10%, #ffca6a30, transparent 30%),
+          linear-gradient(140deg, #252044, #554080);
+      }
+      .coach-card {
+        background: linear-gradient(140deg, #e4f7ff, #ecffF3);
+      }
+      .boss-avatar {
+        background: linear-gradient(145deg, #f9dc79, #ff9a8d);
+        font-size: 68px;
+        animation: bossFloat 2.8s ease-in-out infinite;
+      }
+      @keyframes bossFloat {
+        50% {
+          transform: translateY(-8px) rotate(-3deg);
+        }
+      }
+      .math-top {
+        background: linear-gradient(110deg, #30265c, #614b96);
+      }
+      .math-progress i {
+        background: linear-gradient(90deg, #f6c453, #ff7a90, #c788ff);
+      }
+      .boss-health {
+        background: #fff0e6;
+      }
+      .boss-health > div i {
+        background: linear-gradient(90deg, #ed5b68, #f08a4b);
+      }
+      .boss-face {
+        display: inline-block;
+        font-size: 28px;
+      }
+      .boss-face.hit {
+        animation: bossHit 0.45s ease;
+      }
+      @keyframes bossHit {
+        25% {
+          transform: translateX(-7px) rotate(-15deg) scale(1.2);
+        }
+        55% {
+          transform: translateX(7px) rotate(15deg) scale(0.9);
+        }
+      }
+      .math-card.hit {
+        animation: cleanHit 0.45s ease;
+      }
+      .math-card.miss {
+        animation: missShake 0.38s ease;
+      }
+      @keyframes cleanHit {
+        40% {
+          box-shadow: 0 0 0 5px #54bd8145;
+        }
+      }
+      @keyframes missShake {
+        25% {
+          transform: translateX(-6px);
+        }
+        50% {
+          transform: translateX(6px);
+        }
+        75% {
+          transform: translateX(-3px);
+        }
+      }
+      .math-option:not(:disabled):hover {
+        background: #f7f2ff;
+      }
+      .recall-shell {
+        background:
+          radial-gradient(circle at 90% 0, #ffbc7a26, transparent 28%),
+          linear-gradient(145deg, #24244d, #5e4387);
+      }
+      .recall-card {
+        animation: cardIn 0.35s ease;
+      }
+      .recall-card.flipped {
+        background: linear-gradient(145deg, #e8f8b8, #c8f0d7);
+      }
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px) rotateX(7deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) rotateX(0);
+        }
+      }
+      .recall-actions .btn:first-child {
+        background: linear-gradient(135deg, #514567, #744d69);
+      }
+      .diagnosis {
+        transition:
+          transform 0.14s ease,
+          border-color 0.14s ease;
+      }
+      .diagnosis:not(:disabled):hover {
+        transform: translateY(-2px);
+        background: #fff7f2;
+      }
+      .ai-chat {
+        border-top: 4px solid #2672a8;
+      }
+      .ai-message.coach {
+        background: linear-gradient(135deg, #edf5ff, #ecfbf7);
+        border: 1px solid #dbe9fa;
+      }
+      .ai-message.user {
+        background: linear-gradient(135deg, #eee7ff, #ffeaf3);
+        border: 1px solid #e5dcf7;
+      }
+      .quick-prompts button {
+        transition:
+          transform 0.14s ease,
+          border-color 0.14s ease;
+      }
+      .quick-prompts button:hover {
+        transform: translateX(3px);
+        background: #f7f3ff;
+      }
+      .formula-grid div:nth-child(4n + 1) {
+        border-top: 4px solid var(--violet);
+      }
+      .formula-grid div:nth-child(4n + 2) {
+        border-top: 4px solid var(--pink);
+      }
+      .formula-grid div:nth-child(4n + 3) {
+        border-top: 4px solid var(--blue);
+      }
+      .formula-grid div:nth-child(4n) {
+        border-top: 4px solid var(--aqua);
+      }
+      .toast {
+        background: linear-gradient(120deg, #222743, #4b3b70);
+        box-shadow: 0 10px 30px #22274340;
+      }
+      .fx-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .reward-pop {
+        position: absolute;
+        left: 50%;
+        top: 35%;
+        transform: translate(-50%, -50%);
+        padding: 12px 22px;
+        border: 2px solid #ffffffb8;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #5d46ae, #bc5c9e);
+        color: white;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        box-shadow: 0 12px 35px #31244f45;
+        animation: rewardPop 1.2s ease both;
+      }
+      .reward-pop.hit {
+        background: linear-gradient(135deg, #df8b2c, #e45c68);
+      }
+      .reward-pop.level {
+        background: linear-gradient(135deg, #7057d9, #db528c, #f0a83c);
+        font-size: 20px;
+      }
+      @keyframes rewardPop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -30%) scale(0.5) rotate(-5deg);
+        }
+        22% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.12) rotate(2deg);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(-50%, -60%) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -100%) scale(0.92);
+        }
+      }
+      .confetti-bit {
+        position: absolute;
+        width: 8px;
+        height: 13px;
+        border-radius: 3px;
+        animation: confettiFall 0.95s ease-out both;
+      }
+      @keyframes confettiFall {
+        to {
+          opacity: 0;
+          transform: translate(var(--dx), var(--dy)) rotate(var(--spin));
+        }
+      }
+      @media (max-width: 900px) {
+        .header-right > .desktop,
+        .header-right {
+          font-size: 10px;
+        }
+        .header-right {
+          gap: 7px;
+        }
+        .game-hud .hud-xp {
+          display: none;
+        }
+      }
+      @media (max-width: 680px) {
+        header {
+          height: 70px;
+          padding: 0 14px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .brand .mark {
+          width: 32px;
+          height: 32px;
+        }
+        .header-right > :not(.game-hud) {
+          display: none;
+        }
+        .game-hud {
+          gap: 5px;
+          padding: 4px 8px 4px 4px;
+        }
+        .hud-avatar {
+          width: 29px;
+          height: 29px;
+          font-size: 17px;
+        }
+        .hud-level,
+        .hud-streak {
+          font-size: 10px;
+        }
+        main {
+          background: transparent;
+        }
+        .quest-step {
+          grid-template-columns: 35px minmax(0, 1fr);
+          gap: 7px;
+        }
+        .quest-marker {
+          width: 34px;
+          height: 34px;
+          border-radius: 11px;
+          font-size: 12px;
+        }
+        .quest-step:before {
+          left: 16px;
+          top: 35px;
+        }
+        .reward-pop {
+          white-space: nowrap;
+          font-size: 13px;
+        }
+        .reward-pop.level {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .confetti-bit {
+          display: none;
+        }
+        .reward-pop {
+          animation-duration: 0.01s;
+        }
+      }
+      body.exam {
+        background: #ecefeb;
+      }
+      body.exam:before {
+        display: none;
+      }
+      body.exam .game-hud {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -2242,7 +2844,8 @@
         >
       </div>
       <div class="header-right">
-        <span class="desktop">FINAL 180 · </span>EXAM TOMORROW
+        <span class="desktop">FINAL 180 · </span><span class="exam-label">EXAM TOMORROW</span>
+        <div id="gameHud" class="game-hud" aria-label="Game progress"></div>
       </div>
     </header>
     <div class="layout">
@@ -2250,6 +2853,7 @@
       <main id="app"></main>
     </div>
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="fx" class="fx-layer" aria-hidden="true"></div>
     <input
       type="file"
       id="importFile"
@@ -4089,10 +4693,16 @@ ANSWER KEY & SKILL
         messages: [],
         busy: false,
         error: "",
+        connection: "offline",
       };
       try {
         ai.key = sessionStorage.getItem("ashoka-groq-key") || "";
+        if (ai.key) ai.connection = "ready";
       } catch (e) {}
+      let mathFeedbackFX = "";
+      let sessionXP = 0;
+      let gameLevelReady = false;
+      let previousGameLevel = 1;
 
       function defaultDay() {
         const now = new Date();
@@ -4557,6 +5167,24 @@ ANSWER KEY & SKILL
         ["mistakes", "↻", "Error boss"],
         ["resources", "✓", "Final sheet"],
       ];
+      const NAV_THEME = {
+        roadmap: ["#6c5ce7", "#ece7ff"],
+        practice: ["#8b5cf6", "#f0e9ff"],
+        exam: ["#2563eb", "#e4efff"],
+        essay: ["#db528c", "#ffe8f2"],
+        learn: ["#e07a2f", "#fff0dc"],
+        ai: ["#168aad", "#e1f6fb"],
+        mistakes: ["#d94b4b", "#ffe7e5"],
+        resources: ["#16855b", "#e1f6ec"],
+      };
+      const QUEST_COLORS = [
+        ["#7057d9", "#eee9ff"],
+        ["#9a5bd6", "#f4e9ff"],
+        ["#2878d0", "#e4f0ff"],
+        ["#d65c78", "#ffe9ed"],
+        ["#db872c", "#fff1db"],
+        ["#159477", "#e0f7ef"],
+      ];
 
       function go(v) {
         reader = null;
@@ -4600,10 +5228,10 @@ ANSWER KEY & SKILL
             !S.essay.revision);
         document.body.classList.toggle("exam", !!examMode);
         $("#nav").innerHTML = navs
-          .map(
-            ([id, icon, n]) =>
-              `<button class="${S.view === id ? "active" : ""}" ${S.view === id ? 'aria-current="page"' : ""} onclick="go('${id}')"><span>${icon}</span>${n}</button>`,
-          )
+          .map(([id, icon, n]) => {
+            const theme = NAV_THEME[id];
+            return `<button class="${S.view === id ? "active" : ""}" style="--nav:${theme[0]};--navbg:${theme[1]}" ${S.view === id ? 'aria-current="page"' : ""} onclick="go('${id}')"><span>${icon}</span>${n}</button>`;
+          })
           .join("");
         const views = {
           roadmap,
@@ -4620,6 +5248,7 @@ ANSWER KEY & SKILL
           (pageViewer
             ? `<div class="viewer" role="dialog" aria-modal="true" aria-label="Official question page"><div class="viewer-bar"><span class="chip" style="color:white">${esc(PAPER_INFO[pageViewer.paper].short)} · PAGE ${pageViewer.page}</span><button class="btn lime small" onclick="pageViewer=null;render()">Close ×</button></div><img src="${PAPER_PAGES[pageViewer.paper][pageViewer.page - 1]}" alt="${esc(PAPER_INFO[pageViewer.paper].title)}, page ${pageViewer.page}"></div>`
             : "");
+        updateGameHud();
         if (keepY !== null) window.scrollTo(0, keepY);
         tick();
       }
@@ -4790,7 +5419,10 @@ ANSWER KEY & SKILL
           .length;
       }
       function xpValue() {
-        let xp = doneCount() * 50 + masteredRecall() * 10;
+        let xp =
+          doneCount() * 50 +
+          masteredRecall() * 10 +
+          (S.active && S.active.mathKind ? sessionXP : 0);
         for (const h of S.history) {
           xp += (h.score || 0) * (h.mode === "mock" ? 5 : 10);
           if (h.mathBest) xp += h.mathBest * 2;
@@ -4814,7 +5446,57 @@ ANSWER KEY & SKILL
       }
       function xpBar() {
         const l = levelInfo();
-        return `<div class="xp-row"><div><b>Level ${l.level} · ${l.name}</b><small>${l.xp} XP · ${250 - l.into} XP to next level</small></div><div class="xp-track"><i style="width:${(l.into / 250) * 100}%"></i></div></div>`;
+        return `<div class="xp-row"><div class="xp-title"><span class="level-avatar">${avatarForLevel(l.level)}</span><div><b>Level ${l.level} · ${l.name}</b><small>${l.xp} XP · ${250 - l.into} XP to next level</small></div></div><div class="xp-track"><i style="width:${(l.into / 250) * 100}%"></i></div></div>`;
+      }
+      function avatarForLevel(level) {
+        return (
+          { 1: "🐣", 2: "🦊", 3: "🐯", 4: "🐉" }[level] || "🏆"
+        );
+      }
+      function currentStreak() {
+        if (S.active && S.active.mathKind) return S.active.mathStreak || 0;
+        const latest = findLast(S.history, (h) => h.mathKind);
+        return latest ? latest.mathBest || 0 : 0;
+      }
+      function updateGameHud() {
+        const info = levelInfo();
+        const hud = $("#gameHud");
+        if (hud)
+          hud.innerHTML = `<span class="hud-avatar" title="Your level companion">${avatarForLevel(info.level)}</span><span class="hud-level">LVL ${info.level}</span><span class="hud-xp"><b>${info.xp}</b> XP</span><span class="hud-streak" title="Best current clean streak">🔥 ${currentStreak()}</span>`;
+        if (gameLevelReady && info.level > previousGameLevel)
+          rewardPop(`LEVEL ${info.level} · ${info.name}`, "level");
+        previousGameLevel = info.level;
+        gameLevelReady = true;
+      }
+      function rewardPop(text, kind = "xp") {
+        const layer = $("#fx");
+        if (!layer) return;
+        const pop = document.createElement("div");
+        pop.className = `reward-pop ${kind}`;
+        pop.textContent = text;
+        layer.append(pop);
+        setTimeout(() => pop.remove(), 1250);
+        const colors = ["#f6c453", "#ff6b8a", "#7c5ce7", "#25b89a", "#4b91f1"];
+        for (let i = 0; i < 14; i++) {
+          const bit = document.createElement("i");
+          bit.className = "confetti-bit";
+          bit.style.background = colors[i % colors.length];
+          bit.style.left = 46 + Math.random() * 8 + "%";
+          bit.style.top = 34 + Math.random() * 6 + "%";
+          if (bit.style.setProperty) {
+            bit.style.setProperty("--dx", (Math.random() - 0.5) * 300 + "px");
+            bit.style.setProperty("--dy", 80 + Math.random() * 210 + "px");
+            bit.style.setProperty("--spin", Math.random() * 540 + "deg");
+          }
+          layer.append(bit);
+          setTimeout(() => bit.remove(), 1000);
+        }
+      }
+      function toggleTask(i, done) {
+        S.tasks[`7-${i}`] = done === true;
+        save();
+        render();
+        if (done) rewardPop("+50 XP", "quest");
       }
       function nextTask() {
         for (let i = 0; i < TASKS[7].length; i++) {
@@ -4891,12 +5573,10 @@ ANSWER KEY & SKILL
           `<section class="sprint-hero"><div><span class="chip light">YOUR NEXT BEST MOVE</span><h2>${next ? esc(next.t[0]) : "You cleared the sprint."}</h2><p>${next ? esc(next.t[2]) : "Stop adding material. Use the final sheet for a light review and protect your sleep."}</p><div class="row"><button class="btn lime" onclick="${next ? `act('${next.t[3]}')` : "go('resources')"}">${next ? `Start now · ${next.t[1]} min` : "Open final sheet"} ↗</button><button class="btn ghost" onclick="go('ai')">Ask the coach</button></div></div><div class="countdown"><b>180</b><span>MINUTES</span><i>${planned} planned + ${180 - planned} buffer</i></div></section>` +
           xpBar() +
           `<div class="stats"><div class="stat"><b>${doneCount()}<span style="font-size:15px"> / ${totalCount()}</span></b><span>HIGH-YIELD TASKS</span></div><div class="stat"><b>${mh ? mh.score + "/" + mh.ids.length : "?"}</b><span>${mh ? "MATHS SCAN · NOT A CUTOFF" : "MATHS LEVEL UNKNOWN"}</span></div><div class="stat"><b>${mock ? mock.score + "/40" : "0/40"}</b><span>${mock ? "OFFICIAL MOCK COMPLETE" : "FULL MOCK STILL TO DO"}</span></div></div>` +
-          `<div class="columns sprint-columns"><section><div class="row between"><h2 style="margin:0">The only list that matters</h2><span class="chip">${pct}% COMPLETE</span></div><p class="muted">Do them in order. Each task is a direct score lever—not another note-making session.</p>${SPRINT_TASKS.map(
+          `<div class="columns sprint-columns"><section><div class="row between"><h2 style="margin:0">The only list that matters</h2><span class="chip">${pct}% COMPLETE</span></div><p class="muted">Do them in order. Each task is a direct score lever—not another note-making session.</p><div class="quest-map">${SPRINT_TASKS.map(
             (t, i) =>
-              `<div class="task sprint-task ${S.tasks[`7-${i}`] ? "done" : ""} ${next && next.i === i ? "current" : ""}"><input type="checkbox" id="s${i}" ${S.tasks[`7-${i}`] ? "checked" : ""} aria-label="Mark ${esc(t[0])} done" onchange="S.tasks['7-${i}']=this.checked;save();render()"><label for="s${i}"><b>${esc(t[0])}</b><span class="time-pill">${t[1]} min</span><small>${esc(t[2])}</small></label><button class="linkbtn" aria-label="Start ${esc(t[0])}" onclick="act('${t[3]}')">↗</button></div>`,
-          ).join(
-            "",
-          )}<div class="callout"><b>15-minute buffer:</b> use it for a toilet/water break or an overrun. Do not add a second mock. If you finish early, stop and sleep.</div></section><section><div class="card boss-card"><span class="chip light">YOUR MATHS BOSS</span><h3 style="margin-top:12px">${mh ? "Weakness located. Now attack it." : "Find your weakest skill."}</h3><p>${mh ? "The boss battle adapts to your latest maths scan and keeps questions at exam level." : "The 10-question scan identifies your leak. No syllabus wandering and no easy worksheet."}</p><button class="btn lime" onclick="startMath('${mh ? "boss" : "diagnostic"}')">${mh ? "Fight the boss" : "Start maths scan"} ↗</button></div><div class="card coach-card"><span class="chip">AI + OFFLINE COACH</span><h3 style="margin-top:12px">Stuck? Ask for the next move.</h3><p>Get a 3-hour plan, a Socratic maths hint, a paragraph diagnosis or a last-minute oral quiz. Optional Groq key; the built-in coach works without one.</p><button class="btn secondary" onclick="go('ai')">Open AI coach ↗</button></div><div class="card"><span class="eyebrow">DELIBERATELY REMOVED</span><ul class="compact-list"><li>No second full mock</li><li>No 30-minute essay tonight</li><li>No rewriting notes</li><li>No reading the whole resource shelf</li><li>No low-value 19-task checklist</li></ul></div></section></div>` +
+              `<div class="quest-step ${S.tasks[`7-${i}`] ? "complete" : ""} ${next && next.i === i ? "active" : ""}" style="--quest:${QUEST_COLORS[i][0]};--quest-bg:${QUEST_COLORS[i][1]}"><div class="quest-marker" aria-hidden="true">${S.tasks[`7-${i}`] ? "✓" : i + 1}</div><div class="task sprint-task ${S.tasks[`7-${i}`] ? "done" : ""} ${next && next.i === i ? "current" : ""}"><input type="checkbox" id="s${i}" ${S.tasks[`7-${i}`] ? "checked" : ""} aria-label="Mark ${esc(t[0])} done" onchange="toggleTask(${i},this.checked)"><label for="s${i}"><b>${esc(t[0])}</b><span class="time-pill">${t[1]} min</span><small>${esc(t[2])}</small></label><button class="linkbtn" aria-label="Start ${esc(t[0])}" onclick="act('${t[3]}')">↗</button></div></div>`,
+          ).join("")}</div><div class="callout"><b>15-minute buffer:</b> use it for a toilet/water break or an overrun. Do not add a second mock. If you finish early, stop and sleep.</div></section><section><div class="card boss-card"><span class="chip light">YOUR MATHS BOSS</span><h3 style="margin-top:12px">${mh ? "Weakness located. Now attack it." : "Find your weakest skill."}</h3><p>${mh ? "The boss battle adapts to your latest maths scan and keeps questions at exam level." : "The 10-question scan identifies your leak. No syllabus wandering and no easy worksheet."}</p><button class="btn lime" onclick="startMath('${mh ? "boss" : "diagnostic"}')">${mh ? "Fight the boss" : "Start maths scan"} ↗</button></div><div class="card coach-card"><span class="chip">AI + OFFLINE COACH</span><h3 style="margin-top:12px">Stuck? Ask for the next move.</h3><p>Get a 3-hour plan, a Socratic maths hint, a paragraph diagnosis or a last-minute oral quiz. Optional Groq key; the built-in coach works without one.</p><button class="btn secondary" onclick="go('ai')">Open AI coach ↗</button></div><div class="card"><span class="eyebrow">DELIBERATELY REMOVED</span><ul class="compact-list"><li>No second full mock</li><li>No 30-minute essay tonight</li><li>No rewriting notes</li><li>No reading the whole resource shelf</li><li>No low-value 19-task checklist</li></ul></div></section></div>` +
           foot()
         );
       }
@@ -4983,6 +5663,8 @@ ANSWER KEY & SKILL
         }
         const now = Date.now();
         const minutes = kind === "boss" ? 20 : 10;
+        mathFeedbackFX = "";
+        sessionXP = 0;
         S.active = {
           id: now,
           mode: "drill",
@@ -5055,7 +5737,7 @@ ANSWER KEY & SKILL
             "Exam-level original questions, instant worked feedback, adaptive difficulty and active recall. No easy worksheet and no new chapter to read.",
           ) +
           xpBar() +
-          `<section class="math-hero"><div><span class="chip light">10 QUESTIONS · 10 MINUTES</span><h2>Locate your weakest mark-losing skill.</h2><p>Numbers, algebra, geometry and data—mixed like the real paper. Answer first, then read the method.</p><button class="btn lime" onclick="startMath('diagnostic')">${diagnostic ? "Rescan my maths" : "Start maths scan"} ↗</button><button class="btn ghost" onclick="startMath('boss','${weak || "Mixed"}')">${weak ? `Attack ${esc(weak)}` : "Boss battle"}</button></div><div class="boss-avatar" aria-hidden="true">∑<span>?</span></div></section>` +
+          `<section class="math-hero"><div><span class="chip light">10 QUESTIONS · 10 MINUTES</span><h2>Locate your weakest mark-losing skill.</h2><p>Numbers, algebra, geometry and data—mixed like the real paper. Answer first, then read the method.</p><button class="btn lime" onclick="startMath('diagnostic')">${diagnostic ? "Rescan my maths" : "Start maths scan"} ↗</button><button class="btn ghost" onclick="startMath('boss','${weak || "Mixed"}')">${weak ? `Attack ${esc(weak)}` : "Boss battle"}</button></div><div class="boss-avatar" aria-hidden="true">👾<span>!</span></div></section>` +
           (diagnostic
             ? `<div class="card"><div class="row between"><h3>Latest scan · ${diagnostic.score}/${diagnostic.ids.length}</h3><span class="pill">${weak === "Mixed" ? "MIXED" : "WEAKEST: " + esc(weak).toUpperCase()}</span></div><div class="skill-grid">${["Numbers", "Algebra", "Geometry", "Data"]
                 .map((cat) => {
@@ -5091,9 +5773,9 @@ ANSWER KEY & SKILL
         );
         return `<div class="math-session"><div class="math-top"><div><span class="chip light">${q.mathKind === "boss" ? "BOSS BATTLE" : "MATHS SCAN"} · LEVEL ${q.mathLevel}</span><h2>${item.cat} · Question ${p + 1}/${q.ids.length}</h2></div><div class="math-clock"><span>TIME LEFT</span><b class="timer" data-clock="quiz" role="timer" aria-live="off"></b></div></div><div class="math-progress"><i style="width:${(p / q.ids.length) * 100}%"></i></div>${
           q.mathKind === "boss"
-            ? `<div class="boss-health"><span>BOSS HP</span><div><i style="width:${100 - bossDamage}%"></i></div><b>${100 - bossDamage}%</b></div>`
+            ? `<div class="boss-health"><span class="boss-face ${mathFeedbackFX}">${mathFeedbackFX === "hit" ? "💥" : "👾"}</span><span>BOSS HP</span><div><i style="width:${100 - bossDamage}%"></i></div><b>${100 - bossDamage}%</b></div>`
             : ""
-        }<div class="card math-card"><div class="row between"><span class="chip">${q.mathKind === "boss" ? "HARDER RETRIEVAL" : "MIXED EXAM CONDITIONS"}</span><span class="pill">${correctSoFar} clean hits</span></div><h3 class="math-question">${esc(item.q)}</h3><div class="math-options">${item.options
+        }<div class="card math-card ${mathFeedbackFX}"><div class="row between"><span class="chip">${q.mathKind === "boss" ? "HARDER RETRIEVAL" : "MIXED EXAM CONDITIONS"}</span><span class="pill">${correctSoFar} clean hits</span></div><h3 class="math-question">${esc(item.q)}</h3><div class="math-options">${item.options
           .map(
             (option, i) =>
               `<button class="math-option ${ans === i ? "selected" : ""} ${answered && i === item.correct ? "correct" : ""} ${answered && ans === i && i !== item.correct ? "wrong" : ""}" ${answered ? "disabled" : ""} onclick="answerMath(${i})"><span>${String.fromCharCode(65 + i)}</span>${esc(option)}</button>`,
@@ -5112,6 +5794,8 @@ ANSWER KEY & SKILL
         const right = i === item.correct;
         q.answers[q.pos] = i;
         if (right) {
+          const earned = 10 + Math.min(10, ((q.mathStreak || 0) + 1) * 2);
+          sessionXP += earned;
           q.mathStreak = (q.mathStreak || 0) + 1;
           q.mathBest = Math.max(q.mathBest || 0, q.mathStreak);
           if (q.mathStreak >= 2) q.mathLevel = Math.min(3, q.mathLevel + 1);
@@ -5119,8 +5803,11 @@ ANSWER KEY & SKILL
           q.mathStreak = 0;
           q.mathLevel = Math.max(2, (q.mathLevel || 2) - 1);
         }
+        mathFeedbackFX = right ? "hit" : "miss";
         save();
         render();
+        if (right)
+          rewardPop(`+${10 + Math.min(10, q.mathStreak * 2)} XP`, "hit");
         toast(
           right
             ? `Clean hit · ${10 + Math.min(10, q.mathStreak * 2)} XP`
@@ -5167,6 +5854,7 @@ ANSWER KEY & SKILL
           submitQuiz(false);
           return;
         }
+        mathFeedbackFX = "";
         adaptMathNext();
         move(1);
       }
@@ -5576,6 +6264,7 @@ ANSWER KEY & SKILL
         );
         const h = { ...q, end: finish, score, timeout: !!timeout };
         S.history.push(h);
+        sessionXP = 0;
         S.active = null;
         S.lastResult = h.id;
         if (q.mode === "mock") {
@@ -5688,6 +6377,26 @@ ANSWER KEY & SKILL
         toast("Added to your error notebook.");
       }
 
+      function aiStatusLabel() {
+        if (!ai.key) return "BUILT-IN COACH · WORKS OFFLINE";
+        if (ai.connection === "verified") return "GROQ CONNECTION VERIFIED";
+        if (ai.connection === "testing") return "TESTING GROQ CONNECTION…";
+        if (ai.connection === "error") return "GROQ CONNECTION NEEDS ATTENTION";
+        return "GROQ CONNECTED FOR THIS TAB";
+      }
+
+      function aiStatusHint() {
+        if (!ai.key)
+          return "You can use every feature without a key. Add one only if you want free-form generative answers.";
+        if (ai.connection === "verified")
+          return "Key verified with Groq. Your next message goes directly from this browser to Groq; it is never added to exports.";
+        if (ai.connection === "testing")
+          return "Checking your key and selected model with Groq…";
+        if (ai.connection === "error")
+          return "The built-in coach still works. Recheck the key or model, then test again.";
+        return "Key added. Select Test connection to verify Groq, or just send a message. The key stays in this tab’s session storage.";
+      }
+
       function aiCoach() {
         const online = !!ai.key;
         const next = nextTask();
@@ -5705,32 +6414,90 @@ ANSWER KEY & SKILL
             "Less overwhelm.<br>One next move.",
             "Optional Groq-powered coaching, or the built-in offline coach. It knows your current sprint, latest maths scan and mock status—not your notes, drafts or backup.",
           ) +
-          `<section class="ai-hero"><div><span class="chip ${online ? "light" : ""}">${online ? "GROQ CONNECTED FOR THIS TAB" : "BUILT-IN COACH · WORKS OFFLINE"}</span><h2>${next ? `Your next move is ${esc(next.t[0])}.` : "Protect your sleep."}</h2><p>${online ? "Your next message goes directly from this browser to Groq. The key is kept only in session storage and is never added to exports." : "You can use every feature without a key. Add one only if you want free-form generative answers."}</p></div><button class="btn lime" onclick="quickAI('What is my best next move right now?')">Tell me what to do ↗</button></section>` +
+          `<section class="ai-hero"><div><span class="chip ${online ? "light" : ""}" id="aiStatusBadge">${esc(aiStatusLabel())}</span><h2>${next ? `Your next move is ${esc(next.t[0])}.` : "Protect your sleep."}</h2><p id="aiStatusHint">${esc(aiStatusHint())}</p></div><div class="row"><button class="btn lime" onclick="quickAI('What is my best next move right now?')">Tell me what to do ↗</button>${online ? `<button class="btn ghost" onclick="testAIConnection()" ${ai.connection === "testing" ? "disabled" : ""}>${ai.connection === "verified" ? "Connection verified ✓" : "Test connection"} ↗</button>` : ""}</div></section>` +
           `<div class="ai-layout"><section class="card ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite">${ai.messages.length ? ai.messages.map((m) => `<div class="ai-message ${m.role === "user" ? "user" : "coach"}"><b>${m.role === "user" ? "YOU" : online ? "GROQ COACH" : "SPRINT COACH"}</b><div>${esc(m.content).replace(/\n/g, "<br>")}</div></div>`).join("") : `<div class="ai-empty"><span>⚡</span><h3>Ask for a decision, not more content.</h3><p>Try “give me the best next 20 minutes” or “coach me through a maths hint”.</p></div>`}${ai.busy ? `<div class="ai-message coach"><b>COACH</b><div class="thinking"><i></i><i></i><i></i></div></div>` : ""}${ai.error ? `<div class="callout warning">${esc(ai.error)}</div>` : ""}</div><label class="field" for="aiInput">Your question</label><textarea id="aiInput" rows="3" placeholder="Ask for a hint, a plan or a quick oral quiz…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea><div class="row between"><small>Enter to send · Shift+Enter for a new line</small><button class="btn" onclick="sendAI()" ${ai.busy ? "disabled" : ""}>${ai.busy ? "Thinking…" : online ? "Ask Groq ↗" : "Ask coach ↗"}</button></div></section><aside><div class="card"><span class="chip">QUICK MISSIONS</span><div class="quick-prompts">${prompts
             .map(
               (p) =>
                 `<button onclick="quickAI('${p.replace(/'/g, "\\'")}')">${esc(p)} <span>↗</span></button>`,
             )
-            .join("")}</div></div><details class="card"><summary>Connect free Groq API</summary><p><small>Optional. Create a free key in the Groq console, paste it here, and it stays in this browser tab’s session storage. Never send it in chat or put it in source code.</small></p><label class="field" for="groqKey">Groq API key</label><input type="password" id="groqKey" value="${esc(ai.key)}" autocomplete="off" spellcheck="false" placeholder="gsk_…" oninput="setAIKey(this.value)"><label class="field" for="groqModel">Model</label><select id="groqModel" onchange="ai.model=this.value">${AI_MODELS.map(
+            .join("")}</div></div><details class="card"><summary>Connect free Groq API</summary><p><small>Optional. Create a free key in the Groq console, paste it here, and it stays in this browser tab’s session storage. Never send it in chat or put it in source code.</small></p><label class="field" for="groqKey">Groq API key</label><input type="password" id="groqKey" value="${esc(ai.key)}" autocomplete="off" spellcheck="false" placeholder="gsk_…" oninput="setAIKey(this.value)"><label class="field" for="groqModel">Model</label><select id="groqModel" onchange="setAIModel(this.value)">${AI_MODELS.map(
             (m) => `<option ${ai.model === m ? "selected" : ""}>${m}</option>`,
-          ).join("")}</select><div class="row"><button class="btn secondary small" onclick="clearAIKey()">Remove key</button><a class="btn secondary small" href="https://console.groq.com/keys" target="_blank" rel="noopener">Get free key ↗</a></div><p><small>Messages are sent to Groq only when a key is present. Do not paste private exam documents or personal IDs.</small></p></details><div class="card soft"><b>Built-in coach covers:</b><ul class="compact-list"><li>Your next best move</li><li>Maths formula selection</li><li>Socratic hints</li><li>Mock recovery</li><li>Paragraph checks</li><li>Exam-morning checklist</li></ul></div></aside></div>` +
+          ).join("")}</select><div class="row"><button class="btn small" onclick="testAIConnection()" ${ai.connection === "testing" ? "disabled" : ""}>${ai.connection === "testing" ? "Testing…" : "Test connection"} ↗</button><button class="btn secondary small" onclick="clearAIKey()">Remove key</button><a class="btn secondary small" href="https://console.groq.com/keys" target="_blank" rel="noopener">Get free key ↗</a></div><p><small>Testing checks your key and selected model with Groq. Messages are sent only when a key is present. Do not paste private exam documents or personal IDs.</small></p></details><div class="card soft"><b>Built-in coach covers:</b><ul class="compact-list"><li>Your next best move</li><li>Maths formula selection</li><li>Socratic hints</li><li>Mock recovery</li><li>Paragraph checks</li><li>Exam-morning checklist</li></ul></div></aside></div>` +
           foot()
         );
       }
 
       function setAIKey(value) {
         ai.key = typeof value === "string" ? value.trim() : "";
+        ai.connection = ai.key ? "ready" : "offline";
         try {
           if (ai.key) sessionStorage.setItem("ashoka-groq-key", ai.key);
           else sessionStorage.removeItem("ashoka-groq-key");
         } catch (e) {}
         ai.error = "";
+        const badge = $("#aiStatusBadge");
+        if (badge) badge.textContent = aiStatusLabel();
+        const hint = $("#aiStatusHint");
+        if (hint) hint.textContent = aiStatusHint();
+      }
+
+      async function testAIConnection() {
+        if (!ai.key) {
+          ai.error = "Paste your Groq key first, then test the connection.";
+          render();
+          return;
+        }
+        if (ai.connection === "testing") return;
+        ai.connection = "testing";
+        ai.error = "";
+        render();
+        try {
+          const response = await fetch("https://api.groq.com/openai/v1/models", {
+            headers: { Authorization: `Bearer ${ai.key}` },
+          });
+          if (!response.ok) {
+            throw Error(
+              response.status === 401
+                ? "Groq rejected this key. Check it and try again."
+                : `Groq could not verify the connection (HTTP ${response.status}).`,
+            );
+          }
+          const data = await response.json();
+          const ids =
+            data && Array.isArray(data.data)
+              ? data.data.map((m) => m.id)
+              : [];
+          if (ids.length && !ids.includes(ai.model))
+            throw Error(
+              "Your key works, but the selected model is unavailable. Choose another model and retest.",
+            );
+          ai.connection = "verified";
+          toast("Groq connected · your AI coach is ready");
+        } catch (e) {
+          ai.connection = "error";
+          ai.error =
+            e && e.message
+              ? e.message
+              : "Could not reach Groq. Check your connection or use the built-in coach.";
+        } finally {
+          render();
+        }
       }
 
       function clearAIKey() {
         setAIKey("");
         render();
         toast("Groq key removed from this browser session.");
+      }
+
+      function setAIModel(value) {
+        if (!AI_MODELS.includes(value)) return;
+        ai.model = value;
+        if (ai.key && ai.connection === "verified") ai.connection = "ready";
+        const badge = $("#aiStatusBadge");
+        if (badge) badge.textContent = aiStatusLabel();
+        const hint = $("#aiStatusHint");
+        if (hint) hint.textContent = aiStatusHint();
       }
 
       function performanceContext() {
@@ -5829,6 +6596,7 @@ ANSWER KEY & SKILL
             data.choices[0].message && data.choices[0].message.content;
           if (typeof content !== "string" || !content.trim())
             throw Error("Groq returned an empty answer.");
+          ai.connection = "verified";
           ai.messages.push({ role: "assistant", content: content.trim() });
         } catch (e) {
           ai.error =
@@ -5954,6 +6722,7 @@ ANSWER KEY & SKILL
         recallIndex++;
         save();
         render();
+        if (gotIt) rewardPop("+10 XP", "recall");
         toast(
           gotIt
             ? old >= 2
@@ -6001,6 +6770,7 @@ ANSWER KEY & SKILL
         if (repairAnswers[repairIndex] !== undefined) return;
         repairAnswers[repairIndex] = i;
         render();
+        if (i === drill.correct) rewardPop("SHARP EYE!", "repair");
         toast(
           i === drill.correct
             ? "Diagnosis correct · now steal the stronger move"
