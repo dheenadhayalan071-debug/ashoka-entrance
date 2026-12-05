@@ -10,7 +10,7 @@ Vercel serves the repository as a static site with no build command. `index.html
 
 ## Open the app
 
-Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, account, analytics, or runtime network dependency.
+Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, account, analytics or required runtime network dependency. The only optional network feature is Groq in the AI coach.
 
 - Works from `file://` or any static host.
 - The complete phone workflow is in-app: a compressed three-hour sprint, adaptive Maths lab, computer-based Exam hall, official figures, question palette, timer, review, paragraph-repair gym, active-recall deck, optional AI coach, error boss and final sheet.
@@ -41,7 +41,7 @@ The Maths lab begins with an unknown baseline rather than assuming a chapter lis
 
 ## AI tab: Groq optional, offline coach built in
 
-The **AI coach** works without a key using a transparent, rule-based offline coach for next actions, Socratic maths prompts, oral quizzes, mock recovery, paragraph checks and exam-morning logistics. For free-form answers, a user can paste a Groq key into the AI tab. The browser calls `https://api.groq.com` directly; the CSP permits only that network endpoint. The key is stored in session storage, never in source code, app state, backups or chat. Groq's free-tier availability/limits are controlled by Groq; any error falls back to the built-in coach, so preparation never depends on the API.
+The **AI coach** works without a key using a transparent, rule-based offline coach for next actions, Socratic maths prompts, oral quizzes, mock recovery, paragraph checks and exam-morning logistics. For free-form answers, a user can paste a Groq key into the AI tab and select **Test connection** to verify the key and selected model. The browser calls `https://api.groq.com` directly; the CSP permits only that network endpoint. The key is stored in session storage, never in source code, app state, backups or chat. Groq's free-tier availability/limits are controlled by Groq; any error falls back to the built-in coach, so preparation never depends on the API.
 
 ## Computer-based Exam hall
 
@@ -82,7 +82,8 @@ Use **Download text pack** in the app to save the resource text, or save the HTM
 - Embedded all 35 official paper pages, including diagrams, with per-question page mapping and an in-app zoom/review viewer.
 - Added Paper 1 to the exam workflow with its own official answer key while keeping Paper 2 as the default mock/rehearsal and backwards-compatible history.
 - Compressed the roadmap into the six-task **Final 180** plan and added XP, levels, boss battles, adaptive maths, paragraph repair, active recall and an essential pre-exam final sheet.
-- Added an optional Groq AI tab with an always-available offline coach and strict key handling.
+- Added an optional Groq AI tab with an always-available offline coach, an explicit connection test and strict key handling.
+- Added the colourful **Colour Quest** game layer: level companion HUD, six-node quest map, animated boss hits, XP/confetti rewards, colourful navigation and playful cards while keeping the live CBT screen calm and professional.
 - Removed the mock's “borrow a computer” instruction; the phone workflow no longer depends on a desktop or downloaded PDF.
 - Added an in-app exit for the timed essay and restored navigation after essay completion.
 - Added beginner **How to write** and **Prompt breakdowns** tabs inside Essay Studio; every official prompt can be opened directly as a timed in-app practice essay.
