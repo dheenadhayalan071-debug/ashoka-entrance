@@ -1,6 +1,6 @@
 # Ashoka Sprint
 
-A **personal, short-lived, phone-first** preparation room for one student's Ashoka Aptitude Assessment (AAA) and On-the-Spot Essay (OSE) on **4–6 December 2026**. It is intentionally not a product, not a long-term codebase, and not affiliated with Ashoka University. After the assessment window, archive or delete it.
+A **personal, short-lived, phone-first** preparation room for one student's Ashoka Aptitude Assessment (AAA) and On-the-Spot Essay (OSE). The current mode is **Final 180**: a compressed three-hour, maximum-result plan for the night before the assessment. It is intentionally not a product or a long-term codebase, and is not affiliated with Ashoka University. After the assessment window, archive or delete it.
 
 ## Live app (Vercel)
 
@@ -13,24 +13,35 @@ Vercel serves the repository as a static site with no build command. `index.html
 Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, account, analytics, or runtime network dependency.
 
 - Works from `file://` or any static host.
-- The complete phone workflow is in-app: a computer-based Exam hall, official figures, question palette, timer, review, essay, error notebook and resources.
-- Essay Studio includes a from-zero writing guide, a fully annotated beginner sample, sentence starters, and worked breakdowns of all ten official essay prompts.
+- The complete phone workflow is in-app: a compressed three-hour sprint, adaptive Maths lab, computer-based Exam hall, official figures, question palette, timer, review, paragraph-repair gym, active-recall deck, optional AI coach, error boss and final sheet.
+- Essay preparation no longer requires a full essay tonight. The default Paragraph repair mode teaches diagnosis through short weak-to-strong paragraph comparisons; the from-zero guide, annotated sample, sentence starters and all ten official prompt breakdowns remain available.
 - All official resource text and all 35 paper pages are embedded for offline use.
-- Progress, essays, notes and checklists stay in this browser's `localStorage`.
-- Use **Resources & setup → Export progress** regularly. Import replaces current progress after confirmation.
+- Progress, essays, notes and checklists stay in this browser's `localStorage`. A Groq key, if supplied, stays only in `sessionStorage` and is never included in exports.
+- Use **Final sheet → Export progress** regularly. Import replaces current progress after confirmation.
 - On a phone, use the same browser/profile each time; private browsing and some file previews may not persist storage.
 
-## The two-day plan
+## Final 180 · the only current to-do list
 
-The roadmap is generated from the actual date and the available capacity, not a generic four-day schedule:
+The old 19-task, two-day roadmap has been deliberately replaced by **six high-yield tasks**:
 
-| Day | Default budget | Focus |
-| --- | --- | --- |
-| Thursday, 4 Dec 2026 | 4½ hours, adjustable 4–5 hours | Paper 1 in-app baseline, essay, review, two focused drills, visual practice and error retry |
-| Friday, 5 Dec 2026 | 4 hours | One Paper 2 rehearsal, essay, careful review, one weak-skill drill and a stop/buffer |
-| Saturday, 6 Dec 2026 | Exam logistics only | No new mock or material |
+| Task | Time | Score lever |
+| --- | ---: | --- |
+| Maths scan | 10 min | Ten exam-level questions across numbers, algebra, geometry and data |
+| Maths boss battle | 25 min | Adaptive harder retrieval focused on the weakest skill |
+| Paper 2 full CBT mock | 90 min | One complete, unseen official rehearsal with the real clock |
+| Repair the mock's biggest leaks | 15 min | Review wrong, blank and guessed answers; no immediate second mock |
+| Essay paragraph repair | 15 min | Diagnose weak reasoning and compare stronger paragraphs—no full essay required |
+| Final recall + logistics | 10 min | Active recall, reporting instructions and a hard stop |
 
-The budget controls on the roadmap recalculate the planned/buffer labels. `totalCount()` covers only the 19 preparation tasks; exam-day logistics are not counted as study work. A saved state from the earlier 3–6 Dec version is migrated to the new two-day plan without discarding history, notes or essays.
+The total is 165 minutes plus a 15-minute buffer. `totalCount()` now covers these six tasks. Legacy task keys remain accepted in old backups but no longer count as current work. The app also includes XP/levels, a boss-health mechanic, adaptive difficulty, clean-hit streaks and a Leitner-style recall deck to make short sessions engaging without adding busywork.
+
+## Adaptive Maths lab and full-mock preparation
+
+The Maths lab begins with an unknown baseline rather than assuming a chapter list. Its 30 original questions are exam-level, cover four skill areas and include worked methods. A ten-question diagnostic samples all four areas; subsequent questions adapt by skill, level, prior misses and clean-hit streaks. Boss battles target the weakest category found by the scan. Results show per-skill leaks, best streak and the next action. The full mock remains in the CBT Exam hall with 40 official Paper 2 questions, a 90-minute clock, real palette, review states, official key and 30-minute essay handoff. Review feeds wrong, blank and uncertain answers into the Error boss.
+
+## AI tab: Groq optional, offline coach built in
+
+The **AI coach** works without a key using a transparent, rule-based offline coach for next actions, Socratic maths prompts, oral quizzes, mock recovery, paragraph checks and exam-morning logistics. For free-form answers, a user can paste a Groq key into the AI tab. The browser calls `https://api.groq.com` directly; the CSP permits only that network endpoint. The key is stored in session storage, never in source code, app state, backups or chat. Groq's free-tier availability/limits are controlled by Groq; any error falls back to the built-in coach, so preparation never depends on the API.
 
 ## Computer-based Exam hall
 
@@ -70,7 +81,8 @@ Use **Download text pack** in the app to save the resource text, or save the HTM
 - Rebuilt both official papers as 80 structured CBT questions with 25 cropped official figures, realistic exam controls, question-palette states and instructions.
 - Embedded all 35 official paper pages, including diagrams, with per-question page mapping and an in-app zoom/review viewer.
 - Added Paper 1 to the exam workflow with its own official answer key while keeping Paper 2 as the default mock/rehearsal and backwards-compatible history.
-- Rebuilt the roadmap around the real remaining capacity: 4–5 hours on 4 Dec and about 4 hours on 5 Dec, with adjustable budget controls and 19 preparation tasks.
+- Compressed the roadmap into the six-task **Final 180** plan and added XP, levels, boss battles, adaptive maths, paragraph repair, active recall and an essential pre-exam final sheet.
+- Added an optional Groq AI tab with an always-available offline coach and strict key handling.
 - Removed the mock's “borrow a computer” instruction; the phone workflow no longer depends on a desktop or downloaded PDF.
 - Added an in-app exit for the timed essay and restored navigation after essay completion.
 - Added beginner **How to write** and **Prompt breakdowns** tabs inside Essay Studio; every official prompt can be opened directly as a timed in-app practice essay.
@@ -87,7 +99,7 @@ npm test
 node --test tests/*.test.js
 ```
 
-The suite loads the actual HTML in a VM with a DOM/localStorage stub and covers validation, recovery, timer handoffs, both answer keys, CBT question/figure data, exam navigation and answer states, embedded page images, in-app review, legacy migration, progress, targeted drills, resources, and the `findLast` fallback. CI runs the same command on pushes and pull requests.
+The suite loads the actual HTML in a VM with a DOM/localStorage stub and covers validation, recovery, timer handoffs, both answer keys, CBT question/figure data, exam navigation and answer states, embedded page images, in-app review, legacy migration, compressed progress, adaptive maths, paragraph repair, active recall, offline/XSS-safe AI behaviour, the final sheet and the `findLast` fallback. CI runs the same command on pushes and pull requests.
 
 For a browser-like smoke test of the phone workflow, the development sandbox also ran the app in JSDOM: open paper → begin → answer/flag → jump to a figure page → submit → essay → exit/finish → reopen question image → resource-shelf exam entry. This is not committed because it uses a temporary local JSDOM install.
 

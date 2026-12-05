@@ -20,7 +20,15 @@ const API = `;globalThis.__API__ = {
   act, openResource, closeResource, load, save, findLast, shuffle,
   startEssay, setEssayTab, setGuidePrompt,
   catStats, weakestCat,
+  MATH_BANK, REPAIR_DRILLS, RECALL_DECK, SPRINT_TASKS, AI_MODELS,
+  startMath, answerMath, nextMath, setMathConfidence, mathLab,
+  weakestMathCat, mathCategoryStats, bankItem,
+  answerRepair, moveRepair, learn, revealRecall, rateRecall,
+  aiCoach, localCoach, sendAI, setAIKey, scrollAI, finalSheet, resources,
   get S() { return S; }, set S(v) { S = v; },
+  get ai() { return ai; }, get repairIndex() { return repairIndex; },
+  get recallIndex() { return recallIndex; },
+  get recallFlipped() { return recallFlipped; },
   get reader() { return reader; }, get recovered() { return recovered; },
   get pendingPaper() { return pendingPaper; },
   get pageViewer() { return pageViewer; },
@@ -145,7 +153,7 @@ test("app boots with the exam hall in the navigation and no external scripts", (
   const { api } = loadApp();
   assert.equal(api.blank().version, 1);
   assert.equal(api.doneCount(), 0);
-  assert.equal(api.totalCount(), 19);
+  assert.equal(api.totalCount(), 6);
   assert.doesNotMatch(html, /cloudflare|cdn-cgi/i);
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.match(html, /Content-Security-Policy/);
@@ -237,9 +245,16 @@ test("on-time mock transition also starts a full essay clock", () => {
 
 test("progress ignores unknown task keys", () => {
   const { api } = loadApp();
-  api.S.tasks = { "4-0": true, "5-0": true, bogus: true, "9-9": true };
+  api.S.tasks = {
+    "7-0": true,
+    "7-1": true,
+    "4-0": true,
+    "5-0": true,
+    bogus: true,
+    "9-9": true,
+  };
   assert.equal(api.doneCount(), 2);
-  assert.equal(api.totalCount(), 19);
+  assert.equal(api.totalCount(), 6);
 });
 
 test("weakest diagnostic category drives targeted practice", async () => {
@@ -333,18 +348,17 @@ test("root index entry point stays identical to the portable app", () => {
   );
 });
 
-test("two-day roadmap uses the available 4.5h + 4h budget", () => {
+test("compressed roadmap uses six high-yield tasks for the final 180 minutes", () => {
   const { api, document } = loadApp();
-  const state = api.blank();
-  assert.deepEqual({ ...state.budget }, { 4: 270, 5: 240 });
-  assert.equal(api.totalCount(), 19);
+  assert.equal(api.totalCount(), 6);
   api.render();
   const text = document.querySelector("#app").innerHTML;
-  assert.match(text, /4½ hours/);
-  assert.match(text, /4½ hours<\/option>/);
-  assert.doesNotMatch(text, /4\.5½/);
-  assert.match(text, /Paper 1, then fix the gaps/);
-  assert.match(text, /onclick="go\('exam'\)">Open exam hall/);
+  assert.match(text, /Three hours\. Six moves\./);
+  assert.match(text, /10-minute maths scan/);
+  assert.match(text, /Paper 2 · full CBT mock/);
+  assert.match(text, /Essay paragraph repair/);
+  assert.match(text, /180/);
+  assert.match(text, /No second full mock/);
   assert.doesNotMatch(text, /borrow a computer/i);
 });
 
@@ -726,4 +740,181 @@ test("a legacy active mock resumes in the CBT with its current question visited"
   assert.equal(restored.active.pos, 6);
   assert.equal(restored.active.seen[6], true);
   assert.equal(restored.active.seen[0], undefined);
+});
+
+test("maths lab has 30 checked exam-level questions across four skill areas", () => {
+  const { api } = loadApp();
+  assert.equal(api.MATH_BANK.length, 30);
+  assert.deepEqual(
+    Array.from(new Set(api.MATH_BANK.map((q) => q.cat))).sort(),
+    ["Algebra", "Data", "Geometry", "Numbers"],
+  );
+  api.MATH_BANK.forEach((q, i) => {
+    assert.equal(q.id, i);
+    assert.equal(q.options.length, 4);
+    assert.ok(q.correct >= 0 && q.correct <= 3);
+    assert.ok(q.level >= 2 && q.level <= 3);
+    assert.ok(q.q.length > 30 && q.hint.length > 10 && q.explain.length > 20);
+    assert.doesNotMatch(q.explain, /Wait:|options therefore need correction/);
+  });
+});
+
+test("maths diagnostic persists, adapts and produces a useful battle report", () => {
+  const { api, document } = loadApp();
+  api.startMath("diagnostic");
+  assert.equal(api.S.view, "practice");
+  assert.equal(api.S.active.mathKind, "diagnostic");
+  assert.equal(api.S.active.cat, "Maths");
+  assert.equal(api.S.active.ids.length, 10);
+  assert.equal(new Set(api.S.active.ids).size, 10);
+  assert.ok(api.S.active.ids.every((id) => id >= api.BANK.length));
+  const restored = api.validate(JSON.parse(JSON.stringify(api.S)));
+  assert.equal(restored.active.mathKind, "diagnostic");
+  assert.equal(restored.active.cat, "Maths");
+
+  for (let pos = 0; api.S.active && pos < api.S.active.ids.length; pos++) {
+    const q = api.S.active;
+    const item = api.bankItem(q.ids[q.pos]);
+    api.answerMath(item.correct);
+    assert.equal(q.answers[q.pos], item.correct);
+    if (pos === 0) {
+      api.setMathConfidence(true);
+      assert.equal(q.confidence[0], true);
+    }
+    api.render();
+    assert.match(document.querySelector("#app").innerHTML, /Clean hit/);
+    api.nextMath();
+  }
+  const result = api.S.history.at(-1);
+  assert.equal(result.mathKind, "diagnostic");
+  assert.equal(result.score, 10);
+  assert.equal(result.mathLevel, 3);
+  assert.equal(api.S.active, null);
+  api.render();
+  const report = document.querySelector("#app").innerHTML;
+  assert.match(report, /MATHS SCAN REPORT/);
+  assert.match(report, /10\/10/);
+  assert.match(report, /Best clean streak: 10/);
+  assert.match(report, /Review every method/);
+});
+
+test("paragraph repair replaces the immediate full-essay burden", () => {
+  const { api, document } = loadApp();
+  api.S.view = "essay";
+  api.render();
+  let app = document.querySelector("#app").innerHTML;
+  assert.match(app, /NO FULL ESSAY/);
+  assert.match(app, /Find the crack/);
+  assert.doesNotMatch(app, /Start 30-minute essay/);
+  const drill = api.REPAIR_DRILLS[0];
+  api.answerRepair(drill.correct);
+  api.render();
+  app = document.querySelector("#app").innerHTML;
+  assert.match(app, /CLEAN DIAGNOSIS/);
+  assert.match(app, /A STRONGER MOVE/);
+  api.moveRepair(1);
+  assert.equal(api.repairIndex, 1);
+});
+
+test("active recall schedules missed cards sooner and awards mastery", () => {
+  const { api, document } = loadApp();
+  api.S.view = "learn";
+  api.render();
+  assert.match(document.querySelector("#app").innerHTML, /ANSWER BEFORE FLIPPING/);
+  api.revealRecall();
+  assert.equal(api.recallFlipped, true);
+  api.render();
+  assert.match(document.querySelector("#app").innerHTML, /CHECK YOUR RECALL/);
+  api.rateRecall(true);
+  assert.equal(api.S.recall.r0, 1);
+  assert.equal(api.recallIndex, 1);
+  const restored = api.validate(JSON.parse(JSON.stringify(api.S)));
+  assert.equal(restored.recall.r0, 1);
+});
+
+test("AI coach works offline, preserves key confidentiality and escapes messages", () => {
+  const { api, document } = loadApp();
+  assert.equal(api.ai.key, "");
+  const next = api.localCoach("What is my best next move?");
+  assert.match(next, /10-minute maths scan/);
+  api.ai.messages.push({ role: "user", content: '<img src=x onerror="alert(1)">' });
+  api.S.view = "ai";
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /BUILT-IN COACH/);
+  assert.match(app, /GROQ CONNECTED|works offline/i);
+  assert.doesNotMatch(app, /<img src=x onerror/);
+  assert.match(app, /&lt;img src=x onerror/);
+  assert.doesNotMatch(JSON.stringify(api.S), /ashoka-groq-key/);
+});
+
+test("final sheet consolidates rules, maths, essay pacing and logistics", () => {
+  const { api, document } = loadApp();
+  api.S.view = "resources";
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /Everything before/);
+  assert.match(app, /90 min/);
+  assert.match(app, /No calculator/);
+  assert.match(app, /CI − SI · 3 years/);
+  assert.match(app, /30-minute essay recipe/);
+  assert.match(app, /Centre rules worth remembering/);
+  assert.match(app, /OFFICIAL ORIGINALS/);
+});
+
+test("every destination renders without errors in the compressed app", () => {
+  const { api, document } = loadApp();
+  for (const view of [
+    "roadmap",
+    "practice",
+    "exam",
+    "essay",
+    "learn",
+    "ai",
+    "mistakes",
+    "resources",
+  ]) {
+    api.S.view = view;
+    api.render();
+    assert.ok(document.querySelector("#app").innerHTML.length > 500, view);
+  }
+});
+
+test("optional Groq request goes only to the allowed endpoint and keeps the key out of app data", async () => {
+  const { api, context, document } = loadApp();
+  const calls = [];
+  context.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: '<script>alert("xss")</script>Use one hint, then answer.',
+            },
+          },
+        ],
+      }),
+    };
+  };
+  api.setAIKey("gsk_test_secret_do_not_export");
+  api.S.view = "ai";
+  api.render();
+  assert.match(document.querySelector("#app").innerHTML, /GROQ CONNECTED/);
+  document.querySelector("#aiInput").value = "Give me one hint.";
+  await api.sendAI();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.groq.com/openai/v1/chat/completions");
+  assert.equal(
+    calls[0].options.headers.Authorization,
+    "Bearer gsk_test_secret_do_not_export",
+  );
+  assert.doesNotMatch(calls[0].options.body, /gsk_test_secret/);
+  assert.doesNotMatch(JSON.stringify(api.S), /gsk_test_secret/);
+  api.render();
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /Use one hint, then answer/);
+  assert.doesNotMatch(app, /<script>alert\("xss"\)/);
+  assert.match(app, /&lt;script&gt;alert/);
 });

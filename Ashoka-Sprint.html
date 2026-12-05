@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#174c3c" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://api.groq.com; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Ashoka Sprint · Two-day mobile prep room</title>
+    <title>Ashoka Sprint · Final 180</title>
     <style>
       :root {
         --bg: #f5f4ef;
@@ -1418,6 +1418,812 @@
           font-size: 18px;
         }
       }
+      /* Final 180 · playful, focused high-yield layer */
+      .btn.lime {
+        background: var(--lime);
+        color: #173c31;
+      }
+      .btn.lime:hover {
+        background: #e6f6b9;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: inherit;
+        border-color: #719080;
+      }
+      .btn.ghost:hover {
+        background: #ffffff12;
+      }
+      .xp-row {
+        display: grid;
+        grid-template-columns: 1fr minmax(150px, 320px);
+        align-items: center;
+        gap: 20px;
+        padding: 14px 18px;
+        margin: 0 0 20px;
+        border: 1px solid #d4ddc2;
+        border-radius: 12px;
+        background: #eff5df;
+      }
+      .xp-row > div:first-child {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .xp-row small {
+        color: var(--muted);
+      }
+      .xp-track {
+        height: 10px;
+        background: #dbe3cd;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .xp-track i {
+        display: block;
+        height: 100%;
+        background: var(--green);
+        border-radius: inherit;
+        transition: width 0.35s ease;
+      }
+      .sprint-hero,
+      .math-hero,
+      .repair-hero,
+      .ai-hero {
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: center;
+        background: var(--green);
+        color: white;
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 20px;
+      }
+      .sprint-hero:after,
+      .math-hero:after {
+        content: "";
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border: 1px solid #ffffff16;
+        border-radius: 50%;
+        right: -60px;
+        top: -90px;
+        pointer-events: none;
+      }
+      .sprint-hero h2,
+      .math-hero h2,
+      .repair-hero h2,
+      .ai-hero h2 {
+        font-size: 32px;
+        line-height: 1.12;
+        margin: 13px 0 10px;
+        letter-spacing: -0.8px;
+      }
+      .sprint-hero p,
+      .math-hero p,
+      .repair-hero p,
+      .ai-hero p {
+        max-width: 680px;
+        color: #dbe7df;
+        margin: 0 0 20px;
+      }
+      .chip.light {
+        color: var(--lime);
+      }
+      .countdown {
+        min-width: 170px;
+        padding: 24px 20px;
+        border: 1px solid #ffffff2c;
+        border-radius: 14px;
+        text-align: center;
+        background: #ffffff09;
+      }
+      .countdown b {
+        display: block;
+        font: 800 64px/1 Georgia, serif;
+        color: var(--lime);
+      }
+      .countdown span {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        margin: 6px 0;
+      }
+      .countdown i {
+        display: block;
+        font-size: 10px;
+        font-style: normal;
+        color: #c4d8cc;
+      }
+      .sprint-columns {
+        grid-template-columns: minmax(0, 1fr) 330px;
+      }
+      .sprint-task {
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin: 9px 0;
+        background: var(--paper);
+        transition:
+          transform 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .sprint-task.current {
+        border-color: var(--green);
+        border-left: 4px solid var(--green);
+        transform: translateX(2px);
+      }
+      .sprint-task .time-pill {
+        float: right;
+        color: var(--green);
+        background: #edf2e6;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .sprint-task label small {
+        padding-right: 56px;
+      }
+      .boss-card {
+        background: #213c32;
+        color: white;
+      }
+      .boss-card p,
+      .coach-card p {
+        font-size: 13px;
+      }
+      .coach-card {
+        background: #eef3df;
+      }
+      .compact-list {
+        padding-left: 18px;
+        margin-bottom: 0;
+      }
+      .compact-list li {
+        margin: 7px 0;
+        font-size: 13px;
+      }
+      .math-hero {
+        grid-template-columns: 1fr 150px;
+      }
+      .boss-avatar {
+        width: 132px;
+        height: 132px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        border-radius: 32px;
+        background: var(--lime);
+        color: var(--green);
+        font: 800 76px Georgia, serif;
+        transform: rotate(3deg);
+        box-shadow: 10px 10px 0 #0d382d;
+      }
+      .boss-avatar span {
+        position: absolute;
+        right: -10px;
+        top: -20px;
+        font: 800 42px system-ui;
+        color: #f5b66e;
+      }
+      .skill-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .skill {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .skill small {
+        color: var(--muted);
+      }
+      .math-session {
+        max-width: 980px;
+        margin: auto;
+      }
+      .math-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 22px;
+        background: var(--green);
+        color: white;
+        border-radius: 14px 14px 0 0;
+      }
+      .math-top h2 {
+        margin: 7px 0 0;
+        font-size: 22px;
+      }
+      .math-clock {
+        text-align: right;
+      }
+      .math-clock span {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 1px;
+      }
+      .math-progress,
+      .boss-health > div {
+        height: 8px;
+        background: #e2e3da;
+        overflow: hidden;
+      }
+      .math-progress {
+        background: #163f33;
+      }
+      .math-progress i {
+        display: block;
+        height: 100%;
+        background: var(--lime);
+        transition: width 0.3s ease;
+      }
+      .boss-health {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        background: #fbf0e5;
+        color: #8e4527;
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .boss-health > div {
+        flex: 1;
+        height: 12px;
+        border-radius: 10px;
+        background: #efd9c6;
+      }
+      .boss-health > div i {
+        display: block;
+        height: 100%;
+        background: #c65c3b;
+        transition: width 0.4s ease;
+      }
+      .math-card {
+        border-radius: 0 0 14px 14px;
+        border-top: 0;
+        padding: 28px;
+      }
+      .math-question {
+        font-size: 23px;
+        line-height: 1.45;
+        margin: 24px 0;
+        max-width: 850px;
+      }
+      .math-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .math-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 62px;
+        padding: 12px 15px;
+        border: 1px solid #cfd5ca;
+        border-radius: 10px;
+        background: white;
+        color: var(--ink);
+        text-align: left;
+      }
+      .math-option > span {
+        display: grid;
+        place-items: center;
+        flex: 0 0 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #edf0e8;
+        font-weight: 800;
+      }
+      .math-option:not(:disabled):hover {
+        border-color: var(--green);
+        transform: translateY(-1px);
+      }
+      .math-option.selected {
+        border-color: var(--green);
+        background: #edf3e7;
+      }
+      .math-option.correct {
+        border-color: #3a7954;
+        background: #e2f1e5;
+      }
+      .math-option.correct > span {
+        background: #2d754d;
+        color: white;
+      }
+      .math-option.wrong {
+        border-color: #b64d43;
+        background: #fae9e5;
+      }
+      .math-option.wrong > span {
+        background: #ae443b;
+        color: white;
+      }
+      .feedback {
+        margin-top: 18px;
+        padding: 17px;
+        border-radius: 10px;
+        background: #edf4e8;
+      }
+      .feedback.bad {
+        background: #fbefdf;
+      }
+      .feedback p {
+        margin: 6px 0;
+      }
+      .confidence {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 12px;
+      }
+      .confidence button {
+        min-height: 36px;
+        padding: 5px 10px;
+        border: 1px solid #b9c7b3;
+        background: white;
+        color: var(--ink);
+        border-radius: 7px;
+      }
+      .confidence button.selected {
+        background: var(--green);
+        color: white;
+      }
+      .math-actions {
+        margin-top: 20px;
+      }
+      .hint {
+        margin-top: 14px;
+      }
+      .report-card {
+        border-top: 5px solid var(--green);
+      }
+      .recall-shell {
+        background: #173d32;
+        color: white;
+        border-radius: 18px;
+        padding: 26px;
+        margin-bottom: 20px;
+      }
+      .recall-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 10px;
+        letter-spacing: 0.8px;
+        color: #cbded4;
+      }
+      .recall-card {
+        min-height: 310px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        margin: 20px 0;
+        padding: 32px;
+        border-radius: 14px;
+        background: #fffef8;
+        color: var(--ink);
+        box-shadow: 9px 9px 0 #0d2e26;
+      }
+      .recall-card.flipped {
+        background: var(--lime);
+      }
+      .recall-kicker {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        color: var(--muted);
+      }
+      .recall-card h2 {
+        font-size: 27px;
+        line-height: 1.35;
+        margin: 16px 0 24px;
+        max-width: 780px;
+      }
+      .recall-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .recall-actions .btn {
+        min-height: 60px;
+      }
+      .recall-miss {
+        background: #345448;
+      }
+      .recall-tip {
+        color: #c8d9d0;
+        font-size: 12px;
+        text-align: center;
+      }
+      .recall-dots {
+        display: flex;
+        gap: 5px;
+        margin-top: 20px;
+      }
+      .recall-dots i {
+        display: block;
+        height: 5px;
+        flex: 1;
+        border-radius: 5px;
+        background: #3c6154;
+      }
+      .recall-dots i.done {
+        background: var(--lime);
+      }
+      .lesson-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 14px;
+      }
+      .mini-lesson {
+        border-bottom: 1px solid var(--line);
+      }
+      .repair-hero {
+        grid-template-columns: 1fr auto;
+      }
+      .repair-score {
+        text-align: center;
+        min-width: 120px;
+      }
+      .repair-score b {
+        display: block;
+        font: 800 46px Georgia, serif;
+        color: var(--lime);
+      }
+      .repair-score span {
+        font-size: 9px;
+        letter-spacing: 1px;
+      }
+      .weak-paragraph {
+        margin: 24px 0;
+        padding: 22px;
+        border-left: 5px solid #c27a4d;
+        background: #fbf2e8;
+        font: 19px/1.65 Georgia, serif;
+      }
+      .diagnosis-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .diagnosis {
+        min-height: 54px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: white;
+        color: var(--ink);
+        text-align: left;
+      }
+      .diagnosis:not(:disabled):hover {
+        border-color: var(--green);
+      }
+      .diagnosis.correct {
+        background: #e3f1e4;
+        border-color: #3c7c54;
+      }
+      .diagnosis.picked:not(.correct) {
+        background: #fae8e3;
+        border-color: #b45345;
+      }
+      .good-note {
+        background: #e8f2df;
+      }
+      .stronger {
+        margin: 14px 0;
+        padding: 18px;
+        border-radius: 10px;
+        background: #edf4e4;
+        border: 1px solid #ceddbb;
+      }
+      .stronger p {
+        margin-bottom: 0;
+      }
+      .micro-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 14px 0;
+      }
+      .micro-grid div {
+        padding: 12px;
+        background: var(--soft);
+        border-radius: 8px;
+      }
+      .micro-grid b,
+      .micro-grid span {
+        display: block;
+      }
+      .micro-grid span {
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .ai-hero {
+        grid-template-columns: 1fr auto;
+      }
+      .ai-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 16px;
+        align-items: start;
+      }
+      .ai-chat {
+        margin: 0;
+      }
+      .ai-messages {
+        min-height: 290px;
+        max-height: 490px;
+        overflow: auto;
+        padding-right: 4px;
+      }
+      .ai-message {
+        margin: 0 0 15px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #f0f3e8;
+      }
+      .ai-message.user {
+        background: #e8eeeb;
+        margin-left: 40px;
+      }
+      .ai-message.coach {
+        margin-right: 20px;
+      }
+      .ai-message b {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+        color: var(--green);
+      }
+      .ai-empty {
+        text-align: center;
+        padding: 54px 20px;
+        color: var(--muted);
+      }
+      .ai-empty > span {
+        font-size: 34px;
+      }
+      .ai-empty h3 {
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .thinking {
+        display: flex;
+        gap: 5px;
+      }
+      .thinking i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: pulse 0.8s infinite alternate;
+      }
+      .thinking i:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .thinking i:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes pulse {
+        to {
+          opacity: 0.25;
+          transform: translateY(-3px);
+        }
+      }
+      .quick-prompts {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .quick-prompts button {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        text-align: left;
+        font-size: 12px;
+      }
+      .quick-prompts button:hover {
+        border-color: var(--green);
+      }
+      .final-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 16px;
+      }
+      .dark-card {
+        background: var(--green);
+        color: white;
+      }
+      .dark-card p {
+        color: #d6e4dc;
+      }
+      .fact-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        margin: 18px 0;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .fact-strip div {
+        padding: 18px;
+        background: var(--paper);
+      }
+      .fact-strip b,
+      .fact-strip span {
+        display: block;
+      }
+      .fact-strip b {
+        font-size: 22px;
+      }
+      .fact-strip span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .final-section {
+        margin-top: 32px;
+      }
+      .final-section > h2 {
+        margin: 5px 0 16px;
+        font-size: 29px;
+      }
+      .formula-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .formula-grid div {
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+      }
+      .formula-grid b,
+      .formula-grid span {
+        display: block;
+      }
+      .formula-grid b {
+        color: var(--green);
+        margin-bottom: 4px;
+      }
+      .formula-grid span {
+        font-size: 13px;
+      }
+      @media (max-width: 900px) {
+        .sprint-columns,
+        .ai-layout,
+        .final-grid {
+          grid-template-columns: 1fr;
+        }
+        .micro-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 680px) {
+        .xp-row {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .sprint-hero,
+        .math-hero,
+        .repair-hero,
+        .ai-hero {
+          grid-template-columns: 1fr;
+          padding: 23px;
+        }
+        .sprint-hero h2,
+        .math-hero h2,
+        .repair-hero h2,
+        .ai-hero h2 {
+          font-size: 27px;
+        }
+        .countdown {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          align-items: center;
+          text-align: left;
+          gap: 2px 12px;
+          padding: 14px;
+        }
+        .countdown b {
+          grid-row: span 2;
+          font-size: 46px;
+        }
+        .countdown i {
+          grid-column: 2;
+        }
+        .boss-avatar {
+          display: none;
+        }
+        .skill-grid,
+        .math-options,
+        .diagnosis-grid,
+        .formula-grid {
+          grid-template-columns: 1fr;
+        }
+        .math-top {
+          padding: 14px;
+          align-items: flex-start;
+        }
+        .math-top h2 {
+          font-size: 17px;
+        }
+        .math-clock .timer {
+          font-size: 23px;
+        }
+        .math-card {
+          padding: 18px;
+        }
+        .math-question {
+          font-size: 19px;
+        }
+        .math-actions {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .recall-shell {
+          padding: 17px;
+        }
+        .recall-card {
+          min-height: 300px;
+          padding: 23px;
+        }
+        .recall-card h2 {
+          font-size: 22px;
+        }
+        .recall-actions {
+          grid-template-columns: 1fr;
+        }
+        .weak-paragraph {
+          padding: 16px;
+          font-size: 17px;
+        }
+        .repair-score {
+          text-align: left;
+        }
+        .ai-message.user {
+          margin-left: 12px;
+        }
+        .fact-strip {
+          grid-template-columns: 1fr 1fr;
+        }
+        .final-section > h2 {
+          font-size: 24px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          scroll-behavior: auto !important;
+          animation: none !important;
+          transition: none !important;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1436,8 +2242,7 @@
         >
       </div>
       <div class="header-right">
-        <span class="desktop">PERSONAL PREP ROOM &nbsp; / &nbsp; </span>4–6 DEC
-        2026
+        <span class="desktop">FINAL 180 · </span>EXAM TOMORROW
       </div>
     </header>
     <div class="layout">
@@ -2080,6 +2885,576 @@
         ],
       };
 
+      const MATH_BANK = [
+        {
+          id: 0,
+          cat: "Numbers",
+          level: 3,
+          q: "A trader marks an article 40% above cost and gives successive discounts of 20% and 10%. If the profit is ₹18, what is the cost price?",
+          options: ["₹2,000", "₹2,250", "₹2,400", "₹2,500"],
+          correct: 1,
+          hint: "Apply all three multipliers to the cost price, not to ₹18.",
+          explain:
+            "Selling price = C × 1.40 × 0.80 × 0.90 = 1.008C. Profit = 0.008C = 18, so C = 18 ÷ 0.008 = ₹2,250.",
+        },
+        {
+          id: 1,
+          cat: "Numbers",
+          level: 2,
+          q: "A and B contain liquid in the ratio 3:5. Adding 6 litres to A and 18 litres to B makes the ratio 1:2. What was their initial total quantity?",
+          options: ["48 litres", "60 litres", "72 litres", "96 litres"],
+          correct: 0,
+          hint: "Let the initial quantities be 3k and 5k.",
+          explain:
+            "(3k+6)/(5k+18)=1/2, so 6k+12=5k+18 and k=6. Initial total = 8k = 48 litres.",
+        },
+        {
+          id: 2,
+          cat: "Numbers",
+          level: 2,
+          q: "A can finish a job in 12 days and B in 18 days. They work together for 4 days, then A leaves. In how many more days can B finish the remaining job?",
+          options: ["6 days", "7 days", "8 days", "9 days"],
+          correct: 2,
+          hint: "Add their daily rates, then calculate the work left for B.",
+          explain:
+            "Together they complete 4(1/12+1/18)=4×5/36=5/9. The remaining 4/9 at B's rate of 1/18 takes (4/9)×18 = 8 days.",
+        },
+        {
+          id: 3,
+          cat: "Numbers",
+          level: 3,
+          q: "What is the difference between compound interest and simple interest on ₹10,000 at 10% per annum for 3 years, compounded annually?",
+          options: ["₹100", "₹300", "₹310", "₹331"],
+          correct: 2,
+          hint: "CI amount uses 1.1³; SI uses 1+3×0.10.",
+          explain:
+            "CI = 10,000(1.1³−1)=₹3,310 and SI = 10,000×0.10×3=₹3,000. Difference = ₹310.",
+        },
+        {
+          id: 4,
+          cat: "Numbers",
+          level: 2,
+          q: "A boat travels 36 km downstream in 45 minutes and 24 km upstream in 40 minutes. What is its speed in still water?",
+          options: ["40 km/h", "42 km/h", "44 km/h", "48 km/h"],
+          correct: 1,
+          hint: "Downstream speed is 36÷0.75; upstream speed is 24÷(2/3).",
+          explain:
+            "Downstream = 48 km/h and upstream = 36 km/h. Still-water speed is their average: (48+36)/2 = 42 km/h.",
+        },
+        {
+          id: 5,
+          cat: "Algebra",
+          level: 3,
+          q: "If x and y are real and (2x+3y−12)² + (x−y−1)² = 0, find x+y.",
+          options: ["3", "4", "5", "6"],
+          correct: 2,
+          hint: "A sum of real squares is zero only when each expression is zero.",
+          explain:
+            "2x+3y=12 and x−y=1. Thus x=y+1; substituting gives 5y+2=12, so y=2 and x=3. Therefore x+y=5.",
+        },
+        {
+          id: 6,
+          cat: "Algebra",
+          level: 3,
+          q: "If log₂(x+3) + log₂(x−3) = 4, find the positive value of x.",
+          options: ["3", "4", "5", "6"],
+          correct: 2,
+          hint: "Combine the logs into log₂[(x+3)(x−3)].",
+          explain:
+            "log₂(x²−9)=4, so x²−9=16 and x²=25. Since the log arguments require x>3, x=5.",
+        },
+        {
+          id: 7,
+          cat: "Algebra",
+          level: 3,
+          q: "How many terms of the arithmetic progression 5, 11, 17, … are needed to give a sum of 533?",
+          options: ["11", "12", "13", "14"],
+          correct: 2,
+          hint: "Here a=5 and d=6; use Sₙ=n/2[2a+(n−1)d].",
+          explain:
+            "Sₙ=n/2[10+6(n−1)] = n(3n+2). Set n(3n+2)=533. For n=13, 13×41=533, so 13 terms are needed.",
+        },
+        {
+          id: 8,
+          cat: "Geometry",
+          level: 2,
+          q: "A chord 12 cm long is 6 cm from the centre of a circle. What is the area of the circle?",
+          options: ["36π cm²", "48π cm²", "72π cm²", "144π cm²"],
+          correct: 2,
+          hint: "The perpendicular from the centre bisects the chord.",
+          explain:
+            "Half the chord is 6 cm. Thus r²=6²+6²=72, so the area πr² is 72π cm².",
+        },
+        {
+          id: 9,
+          cat: "Geometry",
+          level: 3,
+          q: "A metal sphere of radius 6 cm is melted into 8 identical cones of radius 3 cm. What is the height of each cone?",
+          options: ["6 cm", "9 cm", "12 cm", "18 cm"],
+          correct: 2,
+          hint: "Divide the sphere's volume by 8, then use cone volume = πr²h/3.",
+          explain:
+            "Sphere volume = (4/3)π6³=288π, so each cone has volume 36π. Then 36π=(1/3)π3²h=3πh, giving h=12 cm.",
+        },
+        {
+          id: 10,
+          cat: "Geometry",
+          level: 2,
+          q: "A circle passes through (0,0), (6,0) and (0,8). What is its radius?",
+          options: ["4", "5", "6", "7"],
+          correct: 1,
+          hint: "The centre is equidistant from the three given points.",
+          explain:
+            "The perpendicular bisectors give x=3 and y=4, so the centre is (3,4). Its distance from (0,0) is √(3²+4²)=5.",
+        },
+        {
+          id: 11,
+          cat: "Data",
+          level: 2,
+          q: "A firm's revenue rises from ₹240 crore to ₹300 crore, while costs rise from ₹180 crore to ₹240 crore. What is its profit margin in the second year?",
+          options: ["16⅔%", "20%", "25%", "30%"],
+          correct: 1,
+          hint: "Profit margin = profit ÷ revenue × 100.",
+          explain:
+            "Second-year profit = 300−240=₹60 crore. Margin = 60/300×100 = 20%.",
+        },
+        {
+          id: 12,
+          cat: "Data",
+          level: 2,
+          q: "In a group, 40% passed English, 50% passed Maths and 20% passed both. Among those who passed English, what percentage did not pass Maths?",
+          options: ["20%", "40%", "50%", "60%"],
+          correct: 2,
+          hint: "Find English-only as a percentage of the whole group first.",
+          explain:
+            "English-only = 40%−20%=20% of the group. Among English passers, that is 20/40×100 = 50%.",
+        },
+        {
+          id: 13,
+          cat: "Data",
+          level: 3,
+          q: "A company's revenue grows by 20% while units sold grow by 25%. By what percentage does its average selling price change?",
+          options: ["−5%", "−4%", "−3%", "+2%"],
+          correct: 1,
+          hint: "Average price = revenue ÷ units; divide the two multipliers.",
+          explain:
+            "New average price factor = 1.20/1.25 = 0.96. The average selling price therefore falls by 4%.",
+        },
+        {
+          id: 14,
+          cat: "Geometry",
+          level: 2,
+          q: "A cube painted on all faces is cut into 27 identical smaller cubes. How many small cubes have exactly two painted faces?",
+          options: ["6", "8", "12", "1"],
+          correct: 2,
+          hint: "Such cubes sit at edge centres, not at corners.",
+          explain:
+            "A 3×3×3 cube has 12 edges, with exactly one centre cube on each edge. Thus 12 cubes have exactly two painted faces.",
+        },
+        {
+          id: 15,
+          cat: "Numbers",
+          level: 3,
+          q: "What is the remainder when 2¹⁰⁰ is divided by 7?",
+          options: ["1", "2", "4", "6"],
+          correct: 1,
+          hint: "Powers of 2 modulo 7 repeat in a cycle of three.",
+          explain:
+            "2¹≡2, 2²≡4, 2³≡1 (mod 7). Since 100 leaves remainder 1 when divided by 3, 2¹⁰⁰≡2 (mod 7).",
+        },
+        {
+          id: 16,
+          cat: "Numbers",
+          level: 3,
+          q: "A committee of 5 is chosen from 6 men and 5 women. It must include at least 3 women and one particular man. How many committees are possible?",
+          options: ["45", "50", "55", "60"],
+          correct: 2,
+          hint: "Fix the particular man, then split into 3-women and 4-women cases.",
+          explain:
+            "Exactly 3 women: C(5,3)×C(5,1)=50. Exactly 4 women: C(5,4)=5. Total = 55.",
+        },
+        {
+          id: 17,
+          cat: "Numbers",
+          level: 3,
+          q: "Two numbers are drawn without replacement from 1, 2, …, 9. What is the probability that their sum is even?",
+          options: ["4/9", "5/9", "1/2", "5/18"],
+          correct: 0,
+          hint: "An even sum means both numbers are even or both are odd.",
+          explain:
+            "P(both even)=4/9×3/8=1/6 and P(both odd)=5/9×4/8=5/18. Total = 3/18+5/18=4/9.",
+        },
+        {
+          id: 18,
+          cat: "Geometry",
+          level: 2,
+          q: "What is the smaller angle between the hour and minute hands at 3:40?",
+          options: ["120°", "125°", "130°", "135°"],
+          correct: 2,
+          hint: "The hour hand moves 0.5° per minute; the minute hand moves 6° per minute.",
+          explain:
+            "At 3:40, the hour hand is at 110° and the minute hand at 240°. Difference = 130°.",
+        },
+        {
+          id: 19,
+          cat: "Data",
+          level: 2,
+          q: "If 1 January 2025 was a Wednesday, what day of the week was 1 July 2025?",
+          options: ["Monday", "Tuesday", "Wednesday", "Thursday"],
+          correct: 1,
+          hint: "Count elapsed days up to 1 July: 31+28+31+30+31+30.",
+          explain:
+            "Elapsed days = 181. Since 181≡6 (mod 7), move six weekdays from Wednesday to Tuesday.",
+        },
+        {
+          id: 20,
+          cat: "Algebra",
+          level: 2,
+          q: "Let f(x)=2x+3 and g(x)=x²−1. If g(f(a))=24, what is the positive value of a?",
+          options: ["1", "2", "3", "4"],
+          correct: 0,
+          hint: "Work from the outside in: set (2a+3)²−1=24.",
+          explain:
+            "(2a+3)²=25, so 2a+3=±5. The positive solution comes from 2a+3=5, giving a=1.",
+        },
+        {
+          id: 21,
+          cat: "Geometry",
+          level: 2,
+          q: "A rectangle's length is twice its width and its diagonal is 15 cm. What is its area?",
+          options: ["75 cm²", "80 cm²", "90 cm²", "100 cm²"],
+          correct: 2,
+          hint: "Let the width be w; then the diagonal is w√5.",
+          explain:
+            "w√5=15, so w²=45 and area = 2w² = 90 cm².",
+        },
+        {
+          id: 22,
+          cat: "Numbers",
+          level: 3,
+          q: "A invests ₹50,000 for 12 months and B invests ₹80,000 for 8 months. If their total profit is ₹62,000, what is A's share?",
+          options: ["₹28,000", "₹30,000", "₹32,000", "₹34,000"],
+          correct: 1,
+          hint: "Profit shares use capital × time, not capital alone.",
+          explain:
+            "A:B = 50,000×12 : 80,000×8 = 600:640 = 15:16. A receives 15/31×62,000 = ₹30,000.",
+        },
+        {
+          id: 23,
+          cat: "Data",
+          level: 2,
+          q: "A school has 800 students, of whom 45% are girls. If 60% of girls and 50% of boys study Science, how many students study Science?",
+          options: ["420", "436", "440", "460"],
+          correct: 1,
+          hint: "Calculate the girl and boy groups separately before adding.",
+          explain:
+            "Girls = 360, boys = 440. Science students = 0.60×360 + 0.50×440 = 216+220 = 436.",
+        },
+        {
+          id: 24,
+          cat: "Algebra",
+          level: 2,
+          q: "If x<0 and x²>9, which of the following must be true?",
+          options: ["x>−3", "x<−3", "−3<x<0", "x<−9"],
+          correct: 1,
+          hint: "Solve the quadratic inequality first, then apply the sign condition.",
+          explain:
+            "x²>9 means x>3 or x<−3. Since x<0, the only possible region is x<−3.",
+        },
+        {
+          id: 25,
+          cat: "Numbers",
+          level: 3,
+          q: "Two fair dice are rolled and their sum is 8. What is the probability that the roll was a double?",
+          options: ["1/6", "1/4", "1/5", "1/3"],
+          correct: 2,
+          hint: "List only outcomes with sum 8; the condition changes the sample space.",
+          explain:
+            "The outcomes are (2,6),(3,5),(4,4),(5,3),(6,2). Only (4,4) is a double, so the probability is 1/5.",
+        },
+        {
+          id: 26,
+          cat: "Geometry",
+          level: 3,
+          q: "Two circles of radii 5 cm and 12 cm touch externally. What is the length of their direct common external tangent?",
+          options: ["10 cm", "12 cm", "4√15 cm", "17 cm"],
+          correct: 2,
+          hint: "Join the centres and use the difference of radii in a right triangle.",
+          explain:
+            "Tangent length = √[(r₁+r₂)²−(r₂−r₁)²] = √(17²−7²) = √240 = 4√15 cm.",
+        },
+        {
+          id: 27,
+          cat: "Numbers",
+          level: 3,
+          q: "Using each of 0, 1, 2, 3 and 4 exactly once, how many five-digit numbers greater than 30,000 and divisible by 5 can be formed?",
+          options: ["12", "18", "24", "36"],
+          correct: 0,
+          hint: "Divisibility by 5 forces the last digit. Then satisfy the size condition.",
+          explain:
+            "The units digit must be 0. The leading digit can be 3 or 4: 2 choices. Arrange the remaining three digits in 3! = 6 ways. Total = 12.",
+        },
+        {
+          id: 28,
+          cat: "Data",
+          level: 2,
+          q: "Product A sells 240 units for ₹1,80,000; B sells 150 for ₹1,50,000; C sells 300 for ₹1,35,000. What is the difference between the highest and lowest average price per unit?",
+          options: ["₹450", "₹500", "₹550", "₹600"],
+          correct: 2,
+          hint: "Compute revenue ÷ units for each product before comparing.",
+          explain:
+            "Average prices are A=₹750, B=₹1,000 and C=₹450. Highest minus lowest = 1,000−450 = ₹550.",
+        },
+        {
+          id: 29,
+          cat: "Algebra",
+          level: 2,
+          q: "If x+y=10 and x²+y²=58, what is the positive value of x−y?",
+          options: ["2", "3", "4", "6"],
+          correct: 2,
+          hint: "Find xy from (x+y)², then use (x−y)²=x²+y²−2xy.",
+          explain:
+            "100=58+2xy, so xy=21. Then (x−y)²=58−42=16, giving positive x−y=4.",
+        },
+      ];
+
+      const REPAIR_DRILLS = [
+        {
+          short: "Competition vs cooperation",
+          weak: "Competition is very important. It is good for students and society. Therefore schools should prioritise it.",
+          options: [
+            "It has no example",
+            "It repeats the claim without giving a reason",
+            "It uses too many objections",
+            "Its conclusion is too long",
+          ],
+          correct: 1,
+          fix: "The paragraph is circular: ‘important’ and ‘good’ restate the conclusion rather than support it.",
+          better:
+            "Schools should prioritise cooperation because students learn to test their reasoning against other perspectives. Occasional low-stakes competition can still reveal gaps, but it should not dominate classroom assessment.",
+        },
+        {
+          short: "Debate and critical thinking",
+          weak: "A school started a debate club. Two years later, its students won more competitions. This proves that debate clubs improve critical thinking.",
+          options: [
+            "The conclusion ignores a possible alternative explanation",
+            "The paragraph has no conclusion",
+            "The example is too specific",
+            "The sentence is grammatically incomplete",
+          ],
+          correct: 0,
+          fix: "The evidence is only an association. Students who joined may already have been stronger debaters, and contest wins do not measure all critical thinking.",
+          better:
+            "The contest results are consistent with the claim that debate helps, but they do not prove it. The school would need evidence that participants improved more than similar non-participants.",
+        },
+        {
+          short: "Social media and science",
+          weak: "Some people say social media spreads misinformation, while others say it makes research accessible. Both views have merits.",
+          options: [
+            "It is too one-sided",
+            "It contains no fair objection",
+            "It lists positions without answering the prompt",
+            "It relies on a false statistic",
+          ],
+          correct: 2,
+          fix: "A balanced essay still needs a position. Acknowledging both sides is preparation for an argument, not the argument itself.",
+          better:
+            "Social media can broaden access to research, but it weakens reliability when engagement matters more than verification. Platforms should therefore make sources and corrections visible rather than treat every post as equal.",
+        },
+        {
+          short: "Online learning",
+          weak: "Online learning can develop independence. For example, my cousin completed an online course. This is why many students use the internet.",
+          options: [
+            "The example is not linked back to independence",
+            "The paragraph needs more difficult vocabulary",
+            "The objection is attacked personally",
+            "The conclusion introduces a new topic",
+          ],
+          correct: 0,
+          fix: "The example is followed by a new observation instead of an explanation. Show exactly how the example proves the stated reason.",
+          better:
+            "Online learning can develop independence because students must schedule tasks and seek help without waiting for a teacher. A learner who plans a week of recorded lessons and checks progress against a deadline practises that self-management directly.",
+        },
+        {
+          short: "Safety and freedom",
+          weak: "People who oppose this safety rule clearly do not care whether anyone gets hurt.",
+          options: [
+            "It attacks a distorted motive instead of the objection",
+            "It has no example",
+            "It is too balanced",
+            "It repeats the thesis",
+          ],
+          correct: 0,
+          fix: "This is a straw man. The strongest objection may concern cost, effectiveness or personal responsibility—not indifference to harm.",
+          better:
+            "A serious objection is that the rule restricts choice without addressing the main cause of accidents. The rule is still defensible if evidence shows that this particular restriction prevents the most severe injuries at reasonable cost.",
+        },
+        {
+          short: "Technology and attention",
+          weak: "A recent study proves that 97% of students cannot concentrate because of smartphones.",
+          options: [
+            "The precise claim needs a real source and may confuse correlation with causation",
+            "The sentence is too short",
+            "It states a fair objection",
+            "It gives a concrete example",
+          ],
+          correct: 0,
+          fix: "Never invent a study or statistic. A modest, clearly hypothetical example is stronger than fake precision.",
+          better:
+            "Frequent notifications can fragment attention: a student who checks a phone after every page must repeatedly rebuild the train of thought. The problem is therefore not screens alone, but how they are used.",
+        },
+        {
+          short: "School funding",
+          weak: "In conclusion, cooperation builds better reasoning. Furthermore, the government should fund more sports facilities and reduce examination fees.",
+          options: [
+            "The conclusion introduces unrelated new arguments",
+            "The conclusion has no position",
+            "The paragraph needs a quotation",
+            "The objection is too strong",
+          ],
+          correct: 0,
+          fix: "A conclusion should synthesise the existing reasoning. New funding proposals need evidence and a full body paragraph.",
+          better:
+            "On balance, cooperation deserves priority because it improves reasoning while still allowing carefully designed competition. The goal is not to eliminate contest, but to stop it from crowding out collaboration.",
+        },
+        {
+          short: "Two body paragraphs",
+          weak: "Paragraph 2 says competition motivates students to work harder. Paragraph 3 says competition makes students more motivated to succeed.",
+          options: [
+            "The second paragraph repeats the first reason",
+            "The paragraphs have too many examples",
+            "Both paragraphs are objections",
+            "The position is missing",
+          ],
+          correct: 0,
+          fix: "‘Work harder’ and ‘more motivated’ are nearly the same reason. Use the second body paragraph for a distinct mechanism or a fair objection.",
+          better:
+            "Keep motivation as the first reason. Use the second paragraph to examine feedback: competition can show students where they stand, but only if they receive specific guidance on how to improve.",
+        },
+      ];
+
+      const RECALL_DECK = [
+        {
+          tag: "Numbers",
+          q: "Percentage change uses which denominator?",
+          a: "The original value: (new − original) ÷ original × 100. Never divide by the new value unless the question asks for that comparison.",
+        },
+        {
+          tag: "Numbers",
+          q: "After a 20% discount, how do you recover the original price?",
+          a: "Divide the discounted price by 0.80. Reverse a 25% increase by dividing by 1.25.",
+        },
+        {
+          tag: "Numbers",
+          q: "Two successive changes of +a% and +b% give what net change?",
+          a: "a + b + ab/100 percent, with signs included. Example: +20% then −20% gives −4%, not 0%.",
+        },
+        {
+          tag: "Numbers",
+          q: "For equal distances at speeds u and v, what is average speed?",
+          a: "2uv/(u+v), the harmonic mean—not (u+v)/2. Use total distance ÷ total time.",
+        },
+        {
+          tag: "Numbers",
+          q: "How do work rates combine?",
+          a: "Add rates when people work together. If A takes a days and B takes b days, together they take ab/(a+b) days.",
+        },
+        {
+          tag: "Numbers",
+          q: "For 3 years, how do CI and SI differ?",
+          a: "CI−SI on principal P at rate r is P r²(3+r), with r as a decimal. At 10%, the difference on ₹10,000 is ₹310.",
+        },
+        {
+          tag: "Algebra",
+          q: "What does a sum of real squares equal to zero tell you?",
+          a: "Every squared expression must equal zero. Solve the resulting simultaneous equations.",
+        },
+        {
+          tag: "Algebra",
+          q: "What is the fastest way to handle remainder cycles?",
+          a: "Reduce the base modulo the divisor, find the cycle length, and reduce the exponent modulo that cycle.",
+        },
+        {
+          tag: "Logic",
+          q: "Straw man vs ad hominem?",
+          a: "Straw man distorts the argument. Ad hominem attacks an irrelevant personal trait instead of the reasoning.",
+        },
+        {
+          tag: "Logic",
+          q: "What weakens a correlation-to-causation claim?",
+          a: "Offer reverse causation, a third factor, selection bias or coincidence. Do not merely say ‘correlation is not causation.’",
+        },
+        {
+          tag: "Logic",
+          q: "What makes a sample representative?",
+          a: "Selection should reflect the relevant diversity of the target population. A large voluntary or convenience sample can still be biased.",
+        },
+        {
+          tag: "Logic",
+          q: "How do you test a necessary assumption?",
+          a: "Negate it. If the argument collapses, it is necessary. If little changes, it was not doing essential work.",
+        },
+        {
+          tag: "Essay",
+          q: "What is the minimum paragraph recipe?",
+          a: "Point → Explain → Example → Link. Then handle the strongest objection fairly and respond to it.",
+        },
+        {
+          tag: "Essay",
+          q: "What makes an objection strong rather than decorative?",
+          a: "State the other side in a form its supporter would accept, then explain why your position still survives—possibly with a condition.",
+        },
+        {
+          tag: "Pacing",
+          q: "What does 40 questions in 90 minutes require?",
+          a: "About 2¼ minutes on average. Bank accessible marks, flag time sinks, and fill every answer because there is no negative marking.",
+        },
+        {
+          tag: "Pacing",
+          q: "What should you do in the final 10 minutes of aptitude?",
+          a: "Stop starting long new problems. Check unanswered questions, fill every blank, review flags and verify the question number.",
+        },
+      ];
+
+      const SPRINT_TASKS = [
+        [
+          "10-minute maths scan",
+          10,
+          "Ten exam-level questions. Instant feedback finds the skill to attack.",
+          "mathdiag",
+        ],
+        [
+          "Maths boss battle",
+          25,
+          "Eight harder questions aimed at your weakest area. Hints cost no time; guessing blindly does.",
+          "mathboss",
+        ],
+        [
+          "Paper 2 · full CBT mock",
+          90,
+          "Forty unseen official questions, real palette, real clock. No pauses.",
+          "paper2",
+        ],
+        [
+          "Repair the mock's biggest leaks",
+          15,
+          "Review wrong, blank and guessed answers. Reopen the original figure when needed.",
+          "mockreview",
+        ],
+        [
+          "Essay paragraph repair",
+          15,
+          "No full essay. Diagnose weak paragraphs, then compare with stronger versions.",
+          "paragraph",
+        ],
+        [
+          "Final recall + logistics",
+          10,
+          "Flip the must-know deck, check reporting instructions and stop on time.",
+          "finalsheet",
+        ],
+      ];
+
       const LESSONS = [
         [
           "Arguments",
@@ -2670,6 +4045,7 @@ ANSWER KEY & SKILL
       const DAYS = [4, 5, 6];
       const DEFAULT_BUDGET = { 4: 270, 5: 240 };
       const CATS = ["Mixed", "Arguments", "Numbers", "Data", "Spatial"];
+      const AI_MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"];
       const CAUSES = [
         "Concept",
         "Reading",
@@ -2700,9 +4076,23 @@ ANSWER KEY & SKILL
       let pendingPaper = null;
       let pageViewer = null;
       let keepScrollOnce = false;
-      let essayTab = "write";
+      let essayTab = "repair";
       let guidePrompt = 0;
       let toastTimer = null;
+      let repairIndex = 0;
+      let repairAnswers = {};
+      let recallIndex = 0;
+      let recallFlipped = false;
+      let ai = {
+        key: "",
+        model: AI_MODELS[0],
+        messages: [],
+        busy: false,
+        error: "",
+      };
+      try {
+        ai.key = sessionStorage.getItem("ashoka-groq-key") || "";
+      } catch (e) {}
 
       function defaultDay() {
         const now = new Date();
@@ -2728,6 +4118,7 @@ ANSWER KEY & SKILL
         day: defaultDay(),
         budget: { ...DEFAULT_BUDGET },
         tasks: {},
+        recall: {},
         history: [],
         active: null,
         essay: null,
@@ -2758,6 +4149,13 @@ ANSWER KEY & SKILL
         }
         return a;
       }
+      function bankItem(id) {
+        if (id < BANK.length) return BANK[id];
+        return MATH_BANK[id - BANK.length] || null;
+      }
+      function mathBankId(id) {
+        return BANK.length + id;
+      }
 
       function cleanBoolMap(obj, max, label) {
         assert(isObj(obj), `Invalid ${label}.`);
@@ -2780,7 +4178,8 @@ ANSWER KEY & SKILL
           Array.isArray(q.ids) && q.ids.length > 0 && q.ids.length <= 40,
           "Invalid practice data.",
         );
-        const maxId = q.mode === "mock" ? 40 : BANK.length;
+        const maxId =
+          q.mode === "mock" ? 40 : BANK.length + MATH_BANK.length;
         q.ids.forEach((x) =>
           assert(isInt(x) && x >= 0 && x < maxId, "Invalid question ids."),
         );
@@ -2801,7 +4200,10 @@ ANSWER KEY & SKILL
         );
         const seen = cleanBoolMap(q.seen || {}, q.ids.length, "seen");
         assert(finite(q.id), "Invalid practice data.");
-        assert(CATS.includes(q.cat), "Invalid practice data.");
+        assert(
+          CATS.includes(q.cat) || q.cat === "Maths",
+          "Invalid practice data.",
+        );
         assert(finite(q.deadline) && finite(q.start), "Invalid practice data.");
         assert(
           isInt(q.pos) && q.pos >= 0 && q.pos < q.ids.length,
@@ -2831,7 +4233,28 @@ ANSWER KEY & SKILL
           duration:
             q.duration ??
             Math.max(0, Math.round((q.deadline - q.start) / 1000)),
+          ...(q.mathKind === "diagnostic" || q.mathKind === "boss"
+            ? { mathKind: q.mathKind }
+            : {}),
         };
+        if (q.mathLevel !== undefined)
+          assert(
+            isInt(q.mathLevel) && q.mathLevel >= 1 && q.mathLevel <= 3,
+            "Invalid maths level.",
+          );
+        if (q.mathLevel !== undefined) out.mathLevel = q.mathLevel;
+        if (q.mathStreak !== undefined)
+          assert(
+            isInt(q.mathStreak) && q.mathStreak >= 0 && q.mathStreak <= 40,
+            "Invalid maths streak.",
+          );
+        if (q.mathStreak !== undefined) out.mathStreak = q.mathStreak;
+        if (q.mathBest !== undefined)
+          assert(
+            isInt(q.mathBest) && q.mathBest >= 0 && q.mathBest <= 40,
+            "Invalid maths streak.",
+          );
+        if (q.mathBest !== undefined) out.mathBest = q.mathBest;
         if (q.page !== undefined)
           assert(
             isInt(q.page) && q.page >= 1 && q.page <= 17,
@@ -2906,7 +4329,7 @@ ANSWER KEY & SKILL
         assert(isInt(n.id) && n.id === id, "Invalid notebook data.");
         assert(n.mock === mock, "Invalid notebook data.");
         assert(
-          id >= 0 && id < (mock ? 40 : BANK.length),
+          id >= 0 && id < (mock ? 40 : BANK.length + MATH_BANK.length),
           "Invalid notebook data.",
         );
         assert(n.key === key, "Invalid notebook data.");
@@ -2962,7 +4385,7 @@ ANSWER KEY & SKILL
         assert(isObj(d.tasks), "Invalid task data.");
         const tasks = {};
         for (const [k, v] of Object.entries(d.tasks)) {
-          const m = /^([3-6])-(\d+)$/.exec(k);
+          const m = /^([3-7])-(\d+)$/.exec(k);
           assert(
             m && (TASKS[+m[1]] || +m[1] === 3),
             "Invalid task data.",
@@ -3037,12 +4460,27 @@ ANSWER KEY & SKILL
           assert(finite(d.lastResult), "Invalid result pointer.");
         }
 
+        const recall = {};
+        if (d.recall !== undefined) {
+          assert(isObj(d.recall), "Invalid recall data.");
+          for (const [k, v] of Object.entries(d.recall)) {
+            const m = /^r(\d+)$/.exec(k);
+            assert(
+              m && +m[1] < RECALL_DECK.length,
+              "Invalid recall data.",
+            );
+            assert(isInt(v) && v >= 0 && v <= 3, "Invalid recall data.");
+            if (v) recall[k] = v;
+          }
+        }
+
         return {
           version: 1,
           view: d.view,
           day,
           budget,
           tasks,
+          recall,
           history,
           active,
           essay,
@@ -3110,13 +4548,14 @@ ANSWER KEY & SKILL
       }
 
       const navs = [
-        ["roadmap", "◷", "My roadmap"],
-        ["practice", "✎", "Practice room"],
+        ["roadmap", "◷", "3-hour sprint"],
+        ["practice", "∑", "Maths lab"],
         ["exam", "▣", "Exam hall"],
-        ["essay", "▤", "Essay studio"],
-        ["learn", "◇", "Quick lessons"],
-        ["mistakes", "↻", "Error notebook"],
-        ["resources", "↗", "Resources & setup"],
+        ["essay", "✦", "Essay repair"],
+        ["learn", "♢", "Recall deck"],
+        ["ai", "⚡", "AI coach"],
+        ["mistakes", "↻", "Error boss"],
+        ["resources", "✓", "Final sheet"],
       ];
 
       function go(v) {
@@ -3168,11 +4607,12 @@ ANSWER KEY & SKILL
           .join("");
         const views = {
           roadmap,
-          practice,
+          practice: mathLab,
           exam: examHall,
           essay,
           learn,
           mistakes,
+          ai: aiCoach,
           resources,
         };
         $("#app").innerHTML =
@@ -3332,10 +4772,12 @@ ANSWER KEY & SKILL
         ],
       };
 
+      TASKS[7] = SPRINT_TASKS;
+
       function taskKeys() {
-        // Exam-day logistics are a checklist, not part of the two-day
-        // preparation workload.
-        return [4, 5].flatMap((d) => TASKS[d].map((_, i) => `${d}-${i}`));
+        // One compressed final-sprint list. Legacy task keys remain valid in
+        // backups but no longer compete for attention.
+        return TASKS[7].map((_, i) => `7-${i}`);
       }
       function doneCount() {
         return taskKeys().filter((k) => S.tasks[k] === true).length;
@@ -3343,15 +4785,40 @@ ANSWER KEY & SKILL
       function totalCount() {
         return taskKeys().length;
       }
-      function planOrder() {
-        const today = defaultDay();
-        return [4, 5].filter((d) => d >= today);
+      function masteredRecall() {
+        return RECALL_DECK.filter((_, i) => (S.recall["r" + i] || 0) >= 2)
+          .length;
+      }
+      function xpValue() {
+        let xp = doneCount() * 50 + masteredRecall() * 10;
+        for (const h of S.history) {
+          xp += (h.score || 0) * (h.mode === "mock" ? 5 : 10);
+          if (h.mathBest) xp += h.mathBest * 2;
+        }
+        if (S.essay && S.essay.finished) xp += 75;
+        return xp;
+      }
+      function levelInfo() {
+        const xp = xpValue();
+        const level = 1 + Math.floor(xp / 250);
+        return {
+          xp,
+          level,
+          into: xp % 250,
+          name:
+            level >= 5
+              ? "Exam-ready"
+              : ["Starter", "Builder", "Contender", "Closer"][level - 1] ||
+                "Contender",
+        };
+      }
+      function xpBar() {
+        const l = levelInfo();
+        return `<div class="xp-row"><div><b>Level ${l.level} · ${l.name}</b><small>${l.xp} XP · ${250 - l.into} XP to next level</small></div><div class="xp-track"><i style="width:${(l.into / 250) * 100}%"></i></div></div>`;
       }
       function nextTask() {
-        for (const d of planOrder()) {
-          for (let i = 0; i < TASKS[d].length; i++) {
-            if (!S.tasks[`${d}-${i}`]) return { d, i, t: TASKS[d][i] };
-          }
+        for (let i = 0; i < TASKS[7].length; i++) {
+          if (!S.tasks[`7-${i}`]) return { d: 7, i, t: TASKS[7][i] };
         }
         return null;
       }
@@ -3374,6 +4841,11 @@ ANSWER KEY & SKILL
         return keys.sort((a, b) => cs[a].r / cs[a].n - cs[b].r / cs[b].n)[0];
       }
       function act(a) {
+        if (a === "mathdiag") return startMath("diagnostic");
+        if (a === "mathboss") return startMath("boss", weakestMathCat());
+        if (a === "paragraph") return openRepair();
+        if (a === "finalsheet") return go("resources");
+        if (a === "mockreview") return go("mistakes");
         if (a === "diagnostic") return startQuiz("diagnostic");
         if (a === "paper1" || a === "paper2") return startPaper(a);
         if (a === "mock") return startPaper("paper2");
@@ -3405,53 +4877,26 @@ ANSWER KEY & SKILL
       }
 
       function roadmap() {
-        const d = DAYS.includes(S.day) ? S.day : defaultDay();
-        const ts = TASKS[d];
-        const dc = ts.filter((_, i) => S.tasks[`${d}-${i}`]).length;
         const next = nextTask();
         const pct = Math.round((doneCount() / totalCount()) * 100);
-        const diag = findLast(S.history, (h) => h.mode === "diagnostic");
-        const totalBudget = S.budget[4] + S.budget[5];
-        const budget = S.budget[d] || 0;
-        const planned = plannedMinutes(d);
-        const today = defaultDay();
-        const dayName =
-          d === today
-            ? "Today"
-            : d === today + 1
-              ? "Tomorrow"
-              : d === 6
-                ? "Exam day"
-                : actualDateLabel(d);
+        const mh = findLast(S.history, (h) => h.mathKind === "diagnostic");
+        const mock = findLast(S.history, (h) => h.mode === "mock");
+        const planned = SPRINT_TASKS.reduce((n, t) => n + t[1], 0);
         return (
           pageHead(
-            "Your two-day game plan",
-            "A small window.<br>A clear way forward.",
-            `${actualDateLabel(4)}: 4–5 hours. ${actualDateLabel(5)}: 4 hours. Built for one phone, with both official papers and every diagram inside the app.`,
+            "Final 180",
+            "Three hours. Six moves.<br>No busywork.",
+            "A compressed, exam-level plan for your last full preparation block. Built around active recall, instant feedback and one real mock.",
           ) +
-          `<section class="hero"><div><span class="eyebrow" style="color:#d9ee9d">LESS PANIC. MORE PRACTICE.</span><h2>${next ? "Start where you are." : "Your plan is checked off."}</h2><p>${next ? `Next up: ${esc(next.t[0])}. One focused step at a time.` : "Use your error notebook for a light recap. Completion is not a predicted exam score."}</p><button class="btn lime" onclick="${next ? `act('${next.t[3]}')` : "go('mistakes')"}">${next ? "Take the next step" : "Open notebook"} &nbsp; ↗</button></div><div class="art" aria-hidden="true"><div class="orb"><b>${String(today).padStart(2, "0")}</b></div></div></section><div class="stats"><div class="stat"><b>${Math.floor(totalBudget / 60)}h ${totalBudget % 60 ? totalBudget % 60 + "m" : ""}</b><span>TOTAL PREP BUDGET</span></div><div class="stat"><b>${doneCount()}<span style="font-size:15px"> / ${totalCount()}</span></b><span>TASKS CHECKED OFF</span></div><div class="stat"><b>${diag ? diag.score + "/12" : "—"}</b><span>${diag ? "DIAGNOSTIC · NOT A CUTOFF" : "DIAGNOSTIC NOT TAKEN"}</span></div></div><div class="columns"><section><div class="row between"><h2 style="margin:0">Your daily roadmap</h2><span class="chip">${dayName} · ${budget ? budget + " min" : "Exam"}</span></div><div class="tabs">${[
-            4, 5, 6,
-          ]
-            .map(
-              (n) =>
-                `<button class="${d === n ? "selected" : ""}" onclick="S.day=${n};save();render()">Dec ${n}${n === today ? " · Today" : n === 6 ? " · Exam" : ""}</button>`,
-            )
-            .join("")}</div>${
-            d === 4 || d === 5
-              ? `<div class="card soft"><div class="row between"><b>Time you actually have</b><span class="chip">${planned} min planned</span></div><div class="row" style="margin-top:12px"><label class="field" style="margin:0;flex:1">4 Dec<select onchange="setBudget(4,this.value)">${budgetOptions(S.budget[4])}</select></label><label class="field" style="margin:0;flex:1">5 Dec<select onchange="setBudget(5,this.value)">${budgetOptions(S.budget[5])}</select></label></div><small>${budget - planned >= 0 ? `${budget - planned} min unallocated buffer.` : `${planned - budget} min over your available time — trim a task.`}</small></div>`
-              : ""
-          }<div class="card"><div class="row between"><h3 style="margin:0">${{ 4: "Paper 1, then fix the gaps", 5: "Paper 2, then consolidate", 6: "Keep it simple" }[d]}</h3><small>${dc}/${ts.length} done</small></div>${
-            d === 4
-              ? '<div class="callout">Today is <b>4½ hours</b> by default. Paper 1 is your baseline; keep Paper 2 unseen for tomorrow. Everything opens in this app — no PDF tab and no computer.</div>'
-              : d === 5
-                ? '<div class="callout">Tomorrow is <b>4 hours</b>. Do Paper 2 once, review it properly, then stop. Protect your sleep.</div>'
-                : ""
-          }${ts
-            .map(
-              (t, i) =>
-                `<div class="task ${S.tasks[`${d}-${i}`] ? "done" : ""}"><input type="checkbox" id="t${i}" ${S.tasks[`${d}-${i}`] ? "checked" : ""} onchange="S.tasks['${d}-${i}']=this.checked;save();render()"><label for="t${i}">${esc(t[0])} <span class="muted">· ${t[1]} min</span><small>${esc(t[2])}</small></label><button class="linkbtn" aria-label="Open ${esc(t[0])}" onclick="act('${t[3]}')">↗</button></div>`,
-            )
-            .join("")}</div></section><section><div class="card soft"><span class="eyebrow">THE REAL FORMAT</span><h3 style="margin-top:14px">40 questions. 90 minutes.<br>One essay. 30 minutes.</h3><p style="font-size:13px">No negative marking. No calculator. Choose one of two essay prompts. Both official papers and their figures are embedded for your phone.</p><button class="btn secondary small" onclick="go('exam')">Open exam hall ↗</button></div><div class="card"><span class="eyebrow">ONE THING TO REMEMBER</span><h3 style="margin-top:13px">You don’t need to learn everything.</h3><p class="muted" style="font-size:13px">Find the questions you can solve, protect your time, and explain your thinking clearly.</p><div class="progress"><i style="width:${pct}%"></i></div><small>${pct}% of checklist complete — not an exam-readiness score.</small></div>${recommendation()}</section></div>` +
+          `<section class="sprint-hero"><div><span class="chip light">YOUR NEXT BEST MOVE</span><h2>${next ? esc(next.t[0]) : "You cleared the sprint."}</h2><p>${next ? esc(next.t[2]) : "Stop adding material. Use the final sheet for a light review and protect your sleep."}</p><div class="row"><button class="btn lime" onclick="${next ? `act('${next.t[3]}')` : "go('resources')"}">${next ? `Start now · ${next.t[1]} min` : "Open final sheet"} ↗</button><button class="btn ghost" onclick="go('ai')">Ask the coach</button></div></div><div class="countdown"><b>180</b><span>MINUTES</span><i>${planned} planned + ${180 - planned} buffer</i></div></section>` +
+          xpBar() +
+          `<div class="stats"><div class="stat"><b>${doneCount()}<span style="font-size:15px"> / ${totalCount()}</span></b><span>HIGH-YIELD TASKS</span></div><div class="stat"><b>${mh ? mh.score + "/" + mh.ids.length : "?"}</b><span>${mh ? "MATHS SCAN · NOT A CUTOFF" : "MATHS LEVEL UNKNOWN"}</span></div><div class="stat"><b>${mock ? mock.score + "/40" : "0/40"}</b><span>${mock ? "OFFICIAL MOCK COMPLETE" : "FULL MOCK STILL TO DO"}</span></div></div>` +
+          `<div class="columns sprint-columns"><section><div class="row between"><h2 style="margin:0">The only list that matters</h2><span class="chip">${pct}% COMPLETE</span></div><p class="muted">Do them in order. Each task is a direct score lever—not another note-making session.</p>${SPRINT_TASKS.map(
+            (t, i) =>
+              `<div class="task sprint-task ${S.tasks[`7-${i}`] ? "done" : ""} ${next && next.i === i ? "current" : ""}"><input type="checkbox" id="s${i}" ${S.tasks[`7-${i}`] ? "checked" : ""} aria-label="Mark ${esc(t[0])} done" onchange="S.tasks['7-${i}']=this.checked;save();render()"><label for="s${i}"><b>${esc(t[0])}</b><span class="time-pill">${t[1]} min</span><small>${esc(t[2])}</small></label><button class="linkbtn" aria-label="Start ${esc(t[0])}" onclick="act('${t[3]}')">↗</button></div>`,
+          ).join(
+            "",
+          )}<div class="callout"><b>15-minute buffer:</b> use it for a toilet/water break or an overrun. Do not add a second mock. If you finish early, stop and sleep.</div></section><section><div class="card boss-card"><span class="chip light">YOUR MATHS BOSS</span><h3 style="margin-top:12px">${mh ? "Weakness located. Now attack it." : "Find your weakest skill."}</h3><p>${mh ? "The boss battle adapts to your latest maths scan and keeps questions at exam level." : "The 10-question scan identifies your leak. No syllabus wandering and no easy worksheet."}</p><button class="btn lime" onclick="startMath('${mh ? "boss" : "diagnostic"}')">${mh ? "Fight the boss" : "Start maths scan"} ↗</button></div><div class="card coach-card"><span class="chip">AI + OFFLINE COACH</span><h3 style="margin-top:12px">Stuck? Ask for the next move.</h3><p>Get a 3-hour plan, a Socratic maths hint, a paragraph diagnosis or a last-minute oral quiz. Optional Groq key; the built-in coach works without one.</p><button class="btn secondary" onclick="go('ai')">Open AI coach ↗</button></div><div class="card"><span class="eyebrow">DELIBERATELY REMOVED</span><ul class="compact-list"><li>No second full mock</li><li>No 30-minute essay tonight</li><li>No rewriting notes</li><li>No reading the whole resource shelf</li><li>No low-value 19-task checklist</li></ul></div></section></div>` +
           foot()
         );
       }
@@ -3472,18 +4917,275 @@ ANSWER KEY & SKILL
         return `<div class="card"><span class="eyebrow">SUGGESTED FOCUS</span><h3 style="margin-top:12px">${esc(c)}</h3><p class="muted" style="font-size:13px">Your lowest diagnostic accuracy. This is a small sample; combine it with your error notes.</p><div class="row"><button class="btn secondary small" onclick="startQuiz('drill','${esc(c)}')">Drill ${esc(c)} ↗</button><button class="btn secondary small" onclick="go('learn')">Learn the method</button></div></div>`;
       }
 
-      function practice() {
+      function weakestMathCat() {
+        const h = findLast(S.history, (x) => x.mathKind);
+        if (!h) return "Mixed";
+        const cs = catStats(h);
+        const keys = Object.keys(cs);
+        if (!keys.length) return "Mixed";
+        return keys.sort(
+          (a, b) => cs[a].r / cs[a].n - cs[b].r / cs[b].n,
+        )[0];
+      }
+
+      function mathCategoryStats(h) {
+        const out = {};
+        if (!h) return out;
+        h.ids.forEach((id, i) => {
+          const item = bankItem(id);
+          if (!out[item.cat]) out[item.cat] = { r: 0, n: 0 };
+          out[item.cat].n++;
+          if (h.answers[i] === item.correct) out[item.cat].r++;
+        });
+        return out;
+      }
+
+      function startMath(kind = "diagnostic", cat = null, preset = null) {
+        if (S.active) {
+          if (S.active.mode === "mock") {
+            go("exam");
+            toast("Finish the official mock before starting a maths battle.");
+          } else {
+            go("practice");
+            toast("Finish or submit your current practice first.");
+          }
+          return;
+        }
+        const count = kind === "boss" ? 8 : 10;
+        let chosen = [];
+        if (Array.isArray(preset) && preset.length) {
+          chosen = preset.slice(0, count);
+        } else {
+          const wanted = cat && cat !== "Mixed" ? cat : null;
+          let pool = shuffle(
+            MATH_BANK.filter((q) => !wanted || q.cat === wanted).slice(),
+          );
+          if (kind === "diagnostic" && !wanted) {
+            for (const c of ["Numbers", "Algebra", "Geometry", "Data"]) {
+              const pick = pool.find((q) => q.cat === c);
+              if (pick) {
+                chosen.push(mathBankId(pick.id));
+                pool = pool.filter((q) => q.id !== pick.id);
+              }
+            }
+          }
+          while (chosen.length < count && pool.length) {
+            chosen.push(mathBankId(pool.shift().id));
+          }
+          if (chosen.length < count) {
+            const extra = shuffle(MATH_BANK.slice());
+            for (const q of extra) {
+              const id = mathBankId(q.id);
+              if (!chosen.includes(id)) chosen.push(id);
+              if (chosen.length === count) break;
+            }
+          }
+        }
+        const now = Date.now();
+        const minutes = kind === "boss" ? 20 : 10;
+        S.active = {
+          id: now,
+          mode: "drill",
+          cat: "Maths",
+          ids: chosen,
+          answers: {},
+          flags: {},
+          confidence: {},
+          seen: { 0: true },
+          pos: 0,
+          start: now,
+          deadline: now + minutes * 60000,
+          duration: minutes * 60,
+          mathKind: kind,
+          mathLevel: 2,
+          mathStreak: 0,
+          mathBest: 0,
+        };
+        S.view = "practice";
+        save();
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function startMathRetry(ids) {
+        if (!Array.isArray(ids) || !ids.length) return;
+        startMath("boss", null, ids);
+      }
+
+      function mathLab() {
         if (S.active && S.active.mode === "mock")
-          return `<div class="card"><span class="chip">EXAM IN PROGRESS</span><h2 style="margin-top:14px">Your aptitude clock is running.</h2><p>Return to the distraction-free CBT screen to continue. The timer does not pause.</p><button class="btn" onclick="go('exam')">Return to exam ↗</button></div>`;
+          return `<div class="card"><span class="chip">OFFICIAL MOCK IN PROGRESS</span><h2 style="margin-top:14px">Your 90-minute clock is running.</h2><p>Return to the CBT screen. The maths lab will still be here after submission.</p><button class="btn" onclick="go('exam')">Return to mock ↗</button></div>`;
+        if (S.active && S.active.mathKind)
+          return mathSessionView(S.active);
         if (S.active) return quizView();
+        const requested = S.history.find((h) => h.id === S.lastResult);
+        if (requested && requested.mathKind)
+          return (
+            pageHead(
+              "Battle report",
+              "Result in.<br>Now repair the leak.",
+              "Turn the result into the next action. The score is feedback, not a prediction.",
+            ) +
+            mathReport() +
+            `<button class="btn secondary" onclick="S.lastResult=null;save();render()">← Back to maths lab</button>` +
+            foot()
+          );
+        if (requested && requested.mode === "mock")
+          return (
+            pageHead(
+              "Mock report",
+              "Every error.<br>One next move.",
+              "Reopen figures alongside the official key. Prioritise avoidable mistakes, then return to the sprint.",
+            ) +
+            officialResult(requested) +
+            `<button class="btn secondary" onclick="S.lastResult=null;save();render()">← Back to maths lab</button><button class="btn" onclick="go('roadmap')">Back to sprint ↗</button>` +
+            foot()
+          );
+        const last = findLast(S.history, (h) => h.mathKind);
+        const diagnostic = findLast(
+          S.history,
+          (h) => h.mathKind === "diagnostic",
+        );
+        const stats = mathCategoryStats(diagnostic);
+        const weak = diagnostic ? weakestMathCat() : null;
         return (
           pageHead(
-            "The practice room",
-            "Think clearly.<br>Then think on a clock.",
-            "Unofficial practice stays here. The two official full papers are in the Exam hall, a computer-based test with one question per screen.",
+            "Maths boss lab",
+            "Find the leak.<br>Beat the boss.",
+            "Exam-level original questions, instant worked feedback, adaptive difficulty and active recall. No easy worksheet and no new chapter to read.",
           ) +
-          `<div class="grid2"><div class="card"><span class="chip">UNOFFICIAL · ORIGINAL QUESTIONS</span><h2 style="margin:12px 0">Your starting point</h2><p class="muted">12 questions · 27 minutes · mixed reasoning. A snapshot of familiarity, not a cutoff or score prediction.</p><button class="btn" onclick="startQuiz('diagnostic')">${S.history.some((h) => h.mode === "diagnostic") ? "Retake diagnostic (repeat items)" : "Start diagnostic"} ↗</button></div><div class="card"><span class="chip">UNOFFICIAL · LEARNING MODE</span><h2 style="margin:12px 0">Targeted practice</h2><p class="muted">Up to 6 questions · 2 min 15 sec per question. Separate from diagnostic items.</p><label for="cat" class="field">Choose a skill</label><select id="cat">${CATS.map((c) => `<option>${c}</option>`).join("")}</select><button class="btn secondary" style="margin-top:12px" onclick="startQuiz('drill',$('#cat').value)">Start a drill ↗</button></div></div><div class="card" style="margin-top:22px"><span class="chip">OFFICIAL · COMPUTER-BASED EXAM</span><h2 style="margin-top:14px">Full papers now live in the Exam hall.</h2><p>The old PDF-page viewer has been replaced with a CBT-style exam: one question per screen, official figures, a question palette and real exam controls. Paper 1 and Paper 2 are no longer mixed into the study room.</p><button class="btn" onclick="go('exam')">Open the Exam hall ↗</button></div>${historyView()}${foot()}`
+          xpBar() +
+          `<section class="math-hero"><div><span class="chip light">10 QUESTIONS · 10 MINUTES</span><h2>Locate your weakest mark-losing skill.</h2><p>Numbers, algebra, geometry and data—mixed like the real paper. Answer first, then read the method.</p><button class="btn lime" onclick="startMath('diagnostic')">${diagnostic ? "Rescan my maths" : "Start maths scan"} ↗</button><button class="btn ghost" onclick="startMath('boss','${weak || "Mixed"}')">${weak ? `Attack ${esc(weak)}` : "Boss battle"}</button></div><div class="boss-avatar" aria-hidden="true">∑<span>?</span></div></section>` +
+          (diagnostic
+            ? `<div class="card"><div class="row between"><h3>Latest scan · ${diagnostic.score}/${diagnostic.ids.length}</h3><span class="pill">${weak === "Mixed" ? "MIXED" : "WEAKEST: " + esc(weak).toUpperCase()}</span></div><div class="skill-grid">${["Numbers", "Algebra", "Geometry", "Data"]
+                .map((cat) => {
+                  const x = stats[cat] || { r: 0, n: 0 };
+                  const pct = x.n ? Math.round((x.r / x.n) * 100) : 0;
+                  return `<div class="skill"><div class="row between"><b>${cat}</b><span>${x.r}/${x.n}</span></div><div class="progress"><i style="width:${pct}%"></i></div><small>${x.n ? pct + "% · " + (pct >= 70 ? "stable" : pct >= 40 ? "needs repair" : "priority leak") : "Not sampled yet"}</small></div>`;
+                })
+                .join("")}</div></div>`
+            : "") +
+          `<div class="grid2"><div class="card"><span class="chip">HOW THE BATTLE WORKS</span><h3 style="margin-top:12px">Desirable difficulty, not frustration.</h3><ul class="compact-list"><li>Start at exam level; two correct answers unlock harder items.</li><li>A miss brings a same-skill repair question.</li><li>Every answer ends with a worked method.</li><li>Mark “sure” or “unsure” to expose lucky guesses.</li><li>Your error boss keeps the misses for another pass.</li></ul></div><div class="card"><span class="chip">YOUR LATEST RESULT</span>${last ? `<h3 style="margin-top:12px">${last.score}/${last.ids.length} · ${last.mathKind === "boss" ? "Boss battle" : "Maths scan"}</h3><p>${last.mathBest || 0} best streak. Use the result below instead of rereading whole chapters.</p><button class="btn secondary" onclick="S.lastResult=${last.id};go('practice')">Open report ↗</button>` : "<h3 style=\"margin-top:12px\">No data yet.</h3><p>The first scan creates your personal attack plan.</p>"}</div></div>` +
+          foot()
         );
+      }
+
+      function currentMathItem() {
+        const q = S.active;
+        return q ? bankItem(q.ids[q.pos]) : null;
+      }
+
+      function mathSessionView(q) {
+        const item = currentMathItem();
+        if (!item) return mathLab();
+        const p = q.pos;
+        const ans = q.answers[p];
+        const answered = ans !== undefined;
+        const right = answered && ans === item.correct;
+        const stats = mathCategoryStats(q);
+        const correctSoFar = q.ids
+          .slice(0, p + (answered ? 1 : 0))
+          .filter((id, i) => q.answers[i] === bankItem(id).correct).length;
+        const bossDamage = Math.round(
+          (correctSoFar / Math.max(1, q.ids.length)) * 100,
+        );
+        return `<div class="math-session"><div class="math-top"><div><span class="chip light">${q.mathKind === "boss" ? "BOSS BATTLE" : "MATHS SCAN"} · LEVEL ${q.mathLevel}</span><h2>${item.cat} · Question ${p + 1}/${q.ids.length}</h2></div><div class="math-clock"><span>TIME LEFT</span><b class="timer" data-clock="quiz" role="timer" aria-live="off"></b></div></div><div class="math-progress"><i style="width:${(p / q.ids.length) * 100}%"></i></div>${
+          q.mathKind === "boss"
+            ? `<div class="boss-health"><span>BOSS HP</span><div><i style="width:${100 - bossDamage}%"></i></div><b>${100 - bossDamage}%</b></div>`
+            : ""
+        }<div class="card math-card"><div class="row between"><span class="chip">${q.mathKind === "boss" ? "HARDER RETRIEVAL" : "MIXED EXAM CONDITIONS"}</span><span class="pill">${correctSoFar} clean hits</span></div><h3 class="math-question">${esc(item.q)}</h3><div class="math-options">${item.options
+          .map(
+            (option, i) =>
+              `<button class="math-option ${ans === i ? "selected" : ""} ${answered && i === item.correct ? "correct" : ""} ${answered && ans === i && i !== item.correct ? "wrong" : ""}" ${answered ? "disabled" : ""} onclick="answerMath(${i})"><span>${String.fromCharCode(65 + i)}</span>${esc(option)}</button>`,
+          )
+          .join("")}</div>${
+          answered
+            ? `<div class="feedback ${right ? "good" : "bad"}"><b>${right ? "Clean hit." : "Leak found."}</b><p>${esc(item.explain)}</p><div class="confidence"><span>Before seeing the method, were you…</span><button class="${q.confidence[p] === true ? "selected" : ""}" onclick="setMathConfidence(true)">Sure</button><button class="${q.confidence[p] === false ? "selected" : ""}" onclick="setMathConfidence(false)">Unsure / lucky</button></div></div>`
+            : `<details class="hint"><summary>Need a nudge? It won’t reveal the answer.</summary><p>${esc(item.hint)}</p></details>`
+        }<div class="row between math-actions"><small>${q.mathKind === "boss" ? "Boss HP falls only on correct answers." : "Adaptive: clean hits unlock harder items."}</small><button class="btn" onclick="nextMath()" ${answered ? "" : "disabled"}>${p === q.ids.length - 1 ? "See battle report" : "Next question"} →</button></div></div></div>`;
+      }
+
+      function answerMath(i) {
+        const q = S.active;
+        if (!q || !q.mathKind || q.answers[q.pos] !== undefined) return;
+        const item = currentMathItem();
+        const right = i === item.correct;
+        q.answers[q.pos] = i;
+        if (right) {
+          q.mathStreak = (q.mathStreak || 0) + 1;
+          q.mathBest = Math.max(q.mathBest || 0, q.mathStreak);
+          if (q.mathStreak >= 2) q.mathLevel = Math.min(3, q.mathLevel + 1);
+        } else {
+          q.mathStreak = 0;
+          q.mathLevel = Math.max(2, (q.mathLevel || 2) - 1);
+        }
+        save();
+        render();
+        toast(
+          right
+            ? `Clean hit · ${10 + Math.min(10, q.mathStreak * 2)} XP`
+            : "Leak found · steal the method before moving on",
+        );
+      }
+
+      function setMathConfidence(value) {
+        if (!S.active || !S.active.mathKind) return;
+        S.active.confidence[S.active.pos] = value === true;
+        save();
+        render();
+      }
+
+      function adaptMathNext() {
+        const q = S.active;
+        const used = q.ids.map((id) => id - BANK.length);
+        const previous = bankItem(q.ids[q.pos]);
+        const wasRight = q.answers[q.pos] === previous.correct;
+        const weak = weakestMathCat();
+        let candidates = MATH_BANK.filter((x) => !used.includes(x.id));
+        if (!candidates.length) return;
+        candidates = candidates
+          .map((x) => {
+            let score = Math.abs(x.level - (q.mathLevel || 2)) * 10;
+            if (!wasRight && x.cat === previous.cat) score -= 12;
+            if (wasRight && x.cat === previous.cat) score += 4;
+            if (q.mathKind === "boss" && weak !== "Mixed")
+              score += x.cat === weak ? -5 : 8;
+            return { x, score: score + Math.random() * 4 };
+          })
+          .sort((a, b) => a.score - b.score);
+        q.ids[q.pos + 1] = mathBankId(candidates[0].x.id);
+      }
+
+      function nextMath() {
+        const q = S.active;
+        if (!q || !q.mathKind) return;
+        if (q.answers[q.pos] === undefined) {
+          toast("Answer first—guessing is useful data too.");
+          return;
+        }
+        if (q.pos === q.ids.length - 1) {
+          submitQuiz(false);
+          return;
+        }
+        adaptMathNext();
+        move(1);
+      }
+
+      function mathReport() {
+        const h = findLast(S.history, (x) => x.mathKind);
+        if (!h) return "";
+        const stats = mathCategoryStats(h);
+        const weak = Object.entries(stats).sort(
+          (a, b) => a[1].r / a[1].n - b[1].r / b[1].n,
+        )[0];
+        return `<section class="card report-card"><span class="chip">${h.mathKind === "boss" ? "BOSS REPORT" : "MATHS SCAN REPORT"}</span><h2 style="margin-top:12px">${h.score}/${h.ids.length} · ${weak ? esc(weak[0]) : "Mixed"} needs the next rep.</h2><p>${h.mathBest ? `Best clean streak: ${h.mathBest}. ` : ""}${h.timeout ? "Time ended; unanswered items count as leaks." : "Finished inside the clock."} Review the methods below, then ${h.mathKind === "diagnostic" ? "attack the weakest category." : "take the official mock."}</p><div class="skill-grid">${Object.entries(
+          stats,
+        )
+          .map(
+            ([cat, x]) =>
+              `<div class="skill"><div class="row between"><b>${esc(cat)}</b><span>${x.r}/${x.n}</span></div><div class="progress"><i style="width:${Math.round((x.r / x.n) * 100)}%;background:${x.r / x.n >= 0.7 ? "var(--green)" : "var(--orange)"}"></i></div></div>`,
+          )
+          .join("")}</div><div class="row"><button class="btn" onclick="startMath('boss','${weak ? weak[0] : "Mixed"}')">Attack ${weak ? esc(weak[0]) : "weakest skill"} ↗</button><button class="btn secondary" onclick="startPaper('paper2')">Take full mock ↗</button><button class="btn secondary" onclick="go('mistakes')">Open error boss</button></div><details><summary>Review every method</summary>${reviewItems(h)}</details></section>`;
       }
 
       function startPaper(key) {
@@ -3794,7 +5496,7 @@ ANSWER KEY & SKILL
         if (q.mode === "mock") return mockExamView(q);
         const n = q.ids.length;
         const p = q.pos;
-        const item = BANK[q.ids[p]];
+        const item = bankItem(q.ids[p]);
         const ans = q.answers[p];
         return (
           pageHead(
@@ -3866,7 +5568,8 @@ ANSWER KEY & SKILL
         const score = q.ids.reduce(
           (s, id, i) =>
             s +
-            (q.answers[i] === (q.mode === "mock" ? key[i] : BANK[id].correct)
+            (q.answers[i] ===
+            (q.mode === "mock" ? key[i] : bankItem(id).correct)
               ? 1
               : 0),
           0,
@@ -3909,12 +5612,17 @@ ANSWER KEY & SKILL
         const o = {};
         if (h.mode === "mock") return o;
         h.ids.forEach((id, i) => {
-          const c = BANK[id].cat;
+          const item = bankItem(id);
+          const c = item.cat;
           if (!o[c]) o[c] = { r: 0, n: 0 };
           o[c].n++;
-          if (h.answers[i] === BANK[id].correct) o[c].r++;
+          if (h.answers[i] === item.correct) o[c].r++;
         });
         return o;
+      }
+
+      function officialResult(h) {
+        return `<section class="card report-card" data-result="${h.id}"><span class="chip">OFFICIAL ${esc(PAPER_INFO[h.paper || "paper2"].short)} · ${h.score}/40</span><h2 style="margin-top:12px">${h.score >= 30 ? "Strong base. Clean up the leaks." : h.score >= 20 ? "Useful baseline. Attack recoverable marks." : "Your starting point is visible now."}</h2><p>${h.timeout ? "Time ended." : "Submitted."} ${h.score}/40 from the official key. This is not a predicted admissions result. Review wrong, blank and uncertain answers first.</p><div class="row"><button class="btn" onclick="openPaperPage('${h.paper || "paper2"}',0)">Reopen paper + figures ↗</button><button class="btn secondary" onclick="go('mistakes')">Open error boss</button><button class="btn secondary" onclick="startMath('diagnostic')">Maths scan</button></div><details><summary>Review all 40 answers</summary>${reviewItems(h)}</details></section>`;
       }
 
       function historyView() {
@@ -3943,7 +5651,7 @@ ANSWER KEY & SKILL
         return h.ids
           .map((id, i) => {
             const mock = h.mode === "mock";
-            const item = mock ? null : BANK[id];
+            const item = mock ? null : bankItem(id);
             const correct = mock ? key[i] : item.correct;
             const ans = h.answers[i];
             const right = ans === correct;
@@ -3955,7 +5663,7 @@ ANSWER KEY & SKILL
               : `q${id}`;
             return `<details><summary style="font-size:13px">${right ? "✓" : "×"} Q${i + 1} ${right ? "Correct" : ans === undefined ? "Unanswered" : "Review"} ${uncertain ? " · Uncertain" : ""}</summary>${
               item
-                ? `<p>${esc(item.stem)}</p>`
+                ? `<p>${esc(item.stem || item.q || "")}</p>`
                 : `<p>Official ${PAPER_INFO[paper].short}, Question ${i + 1}. <button class="linkbtn" onclick="openPaperPage('${paper}',${i})">Reopen question + figure ↗</button> · <button class="linkbtn" onclick="openResource('${paper}')">offline text</button></p>`
             }<p style="font-size:13px">Your answer: <b>${ans === undefined ? "—" : "ABCD"[ans]}</b> · Correct: <b>${"ABCD"[correct]}</b></p><div class="callout">${
               item
@@ -3980,6 +5688,170 @@ ANSWER KEY & SKILL
         toast("Added to your error notebook.");
       }
 
+      function aiCoach() {
+        const online = !!ai.key;
+        const next = nextTask();
+        const prompts = [
+          "Give me the best next 20 minutes from where I am.",
+          "I am stuck on a maths question. Coach me with one hint, not the solution.",
+          "Quiz me on five must-know ideas, one at a time.",
+          "What should I do if the full mock goes badly?",
+          "Check my paragraph plan for a clear position and objection.",
+          "Give me a 60-second exam-morning checklist.",
+        ];
+        return (
+          pageHead(
+            "AI + offline coach",
+            "Less overwhelm.<br>One next move.",
+            "Optional Groq-powered coaching, or the built-in offline coach. It knows your current sprint, latest maths scan and mock status—not your notes, drafts or backup.",
+          ) +
+          `<section class="ai-hero"><div><span class="chip ${online ? "light" : ""}">${online ? "GROQ CONNECTED FOR THIS TAB" : "BUILT-IN COACH · WORKS OFFLINE"}</span><h2>${next ? `Your next move is ${esc(next.t[0])}.` : "Protect your sleep."}</h2><p>${online ? "Your next message goes directly from this browser to Groq. The key is kept only in session storage and is never added to exports." : "You can use every feature without a key. Add one only if you want free-form generative answers."}</p></div><button class="btn lime" onclick="quickAI('What is my best next move right now?')">Tell me what to do ↗</button></section>` +
+          `<div class="ai-layout"><section class="card ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite">${ai.messages.length ? ai.messages.map((m) => `<div class="ai-message ${m.role === "user" ? "user" : "coach"}"><b>${m.role === "user" ? "YOU" : online ? "GROQ COACH" : "SPRINT COACH"}</b><div>${esc(m.content).replace(/\n/g, "<br>")}</div></div>`).join("") : `<div class="ai-empty"><span>⚡</span><h3>Ask for a decision, not more content.</h3><p>Try “give me the best next 20 minutes” or “coach me through a maths hint”.</p></div>`}${ai.busy ? `<div class="ai-message coach"><b>COACH</b><div class="thinking"><i></i><i></i><i></i></div></div>` : ""}${ai.error ? `<div class="callout warning">${esc(ai.error)}</div>` : ""}</div><label class="field" for="aiInput">Your question</label><textarea id="aiInput" rows="3" placeholder="Ask for a hint, a plan or a quick oral quiz…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea><div class="row between"><small>Enter to send · Shift+Enter for a new line</small><button class="btn" onclick="sendAI()" ${ai.busy ? "disabled" : ""}>${ai.busy ? "Thinking…" : online ? "Ask Groq ↗" : "Ask coach ↗"}</button></div></section><aside><div class="card"><span class="chip">QUICK MISSIONS</span><div class="quick-prompts">${prompts
+            .map(
+              (p) =>
+                `<button onclick="quickAI('${p.replace(/'/g, "\\'")}')">${esc(p)} <span>↗</span></button>`,
+            )
+            .join("")}</div></div><details class="card"><summary>Connect free Groq API</summary><p><small>Optional. Create a free key in the Groq console, paste it here, and it stays in this browser tab’s session storage. Never send it in chat or put it in source code.</small></p><label class="field" for="groqKey">Groq API key</label><input type="password" id="groqKey" value="${esc(ai.key)}" autocomplete="off" spellcheck="false" placeholder="gsk_…" oninput="setAIKey(this.value)"><label class="field" for="groqModel">Model</label><select id="groqModel" onchange="ai.model=this.value">${AI_MODELS.map(
+            (m) => `<option ${ai.model === m ? "selected" : ""}>${m}</option>`,
+          ).join("")}</select><div class="row"><button class="btn secondary small" onclick="clearAIKey()">Remove key</button><a class="btn secondary small" href="https://console.groq.com/keys" target="_blank" rel="noopener">Get free key ↗</a></div><p><small>Messages are sent to Groq only when a key is present. Do not paste private exam documents or personal IDs.</small></p></details><div class="card soft"><b>Built-in coach covers:</b><ul class="compact-list"><li>Your next best move</li><li>Maths formula selection</li><li>Socratic hints</li><li>Mock recovery</li><li>Paragraph checks</li><li>Exam-morning checklist</li></ul></div></aside></div>` +
+          foot()
+        );
+      }
+
+      function setAIKey(value) {
+        ai.key = typeof value === "string" ? value.trim() : "";
+        try {
+          if (ai.key) sessionStorage.setItem("ashoka-groq-key", ai.key);
+          else sessionStorage.removeItem("ashoka-groq-key");
+        } catch (e) {}
+        ai.error = "";
+      }
+
+      function clearAIKey() {
+        setAIKey("");
+        render();
+        toast("Groq key removed from this browser session.");
+      }
+
+      function performanceContext() {
+        const next = nextTask();
+        const maths = findLast(S.history, (h) => h.mathKind);
+        const mock = findLast(S.history, (h) => h.mode === "mock");
+        return `Next task: ${next ? next.t[0] : "sprint complete"}. Maths: ${
+          maths
+            ? `${maths.score}/${maths.ids.length} in latest ${maths.mathKind}; weakest area ${weakestMathCat()}`
+            : "no diagnostic yet"
+        }. Full mock: ${mock ? `${mock.score}/40` : "not completed"}. Tasks complete: ${doneCount()}/${totalCount()}.`;
+      }
+
+      function localCoach(text) {
+        const t = text.toLowerCase();
+        const next = nextTask();
+        if (/next|20 minutes|plan|what.*do|start/.test(t))
+          return next
+            ? `Do ${next.t[0]} now (${next.t[1]} minutes).\n\nWhy: ${next.t[2]}\n\nStart the timer, answer before you feel ready, and stop when the block ends. Your next move unlocks from the actual result.`
+            : "Your high-yield list is clear. Stop adding material. Do five recall cards, check the reporting instructions, then sleep. A second mock now would cost more than it adds.";
+        if (/hint|stuck|math|maths|question/.test(t))
+          return "Send me the exact question and the line where you got stuck. Until then, use this sequence:\n1. Name the concept and write the given values.\n2. Write the relationship before substituting numbers.\n3. Estimate the size/sign of the answer.\n4. Eliminate impossible options.\n5. If two paths remain, test the simplest option in the original condition.\n\nFor a Socratic hint, paste the question and your first step; I will ask one question rather than dump the solution.";
+        if (/quiz|recall|oral|five/.test(t))
+          return "Question 1 of 5:\n\nA price rises by 20% and then falls by 20%. What is the net percentage change, and why?\n\nAnswer without looking it up. Then send your answer; I will mark it and ask the next question.";
+        if (/bad|badly|panic|low score|failed|mock/.test(t))
+          return "A low mock score is data, not a verdict. Do not retake it immediately. Spend 15 minutes on the three most recoverable leaks: one careless, one method, one pacing decision. Then do a short targeted drill and stop. Keep every blank filled next time: there is no negative marking.";
+        if (/paragraph|essay|thesis|objection/.test(t))
+          return "Use this 20-second check:\n• Position: does the first sentence answer the exact command?\n• Reason: have you explained why it is true?\n• Example: is a specific example linked back to that reason?\n• Objection: have you stated the strongest other view fairly and answered it?\n• Conclusion: does it synthesise rather than introduce a new argument?\n\nPaste a paragraph plan and I will identify the weakest joint.";
+        if (/morning|checklist|tomorrow|exam day|sleep/.test(t))
+          return "Tonight: stop adding resources, check the live reporting instructions, pack permitted items, and sleep.\n\nMorning: eat something familiar, arrive with buffer, use the toilet before entry, and do not cram a new chapter.\n\nIn aptitude: bank easy marks, flag time sinks, fill every answer, and keep 10 minutes for a final sweep.\n\nIn essay: choose the prompt you can support, take a position in paragraph 1, and reserve two minutes to check it.";
+        return "I can help best with one concrete decision. Send the exact maths question, your next-available time block, a paragraph plan, or ask for a five-question oral quiz. For your current sprint, the highest-value next move is: " +
+          (next ? next.t[0] + "." : "final recall and sleep.");
+      }
+
+      function aiSystemPrompt() {
+        return `You are Ashoka Sprint's concise exam coach. The student has about three hours of full preparation, has not completed a full mock, has an unknown maths baseline, needs exam-level difficulty, and cannot write a full essay tonight. Recommend short, high-yield actions, active recall and paragraph-repair—not more notes or resources. Never invent Ashoka rules, official sources or statistics; tell the student to follow live instructions where uncertain. For maths, ask where they are stuck and give one Socratic hint before a full solution. Be warm, direct and playful without being childish. Current progress: ${performanceContext()}`;
+      }
+
+      function scrollAI() {
+        const box = $("#aiMessages");
+        if (box) box.scrollTop = box.scrollHeight || 0;
+      }
+
+      async function sendAI() {
+        if (ai.busy) return;
+        const input = $("#aiInput");
+        const text = input ? input.value.trim() : "";
+        if (!text) {
+          toast("Ask a specific question first.");
+          return;
+        }
+        ai.messages.push({ role: "user", content: text.slice(0, 4000) });
+        ai.error = "";
+        ai.busy = true;
+        render();
+        scrollAI();
+        if (!ai.key) {
+          const answer = localCoach(text);
+          ai.messages.push({ role: "assistant", content: answer });
+          ai.busy = false;
+          render();
+          scrollAI();
+          return;
+        }
+        try {
+          const response = await fetch(
+            "https://api.groq.com/openai/v1/chat/completions",
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${ai.key}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                model: ai.model,
+                messages: [
+                  { role: "system", content: aiSystemPrompt() },
+                  ...ai.messages.slice(-8),
+                ],
+                temperature: 0.3,
+                max_completion_tokens: 700,
+              }),
+            },
+          );
+          if (!response.ok) {
+            const detail =
+              response.status === 401
+                ? "The Groq key was rejected. Check it or use the built-in coach."
+                : response.status === 429
+                  ? "Groq’s free-tier limit is busy. Your built-in coach answered instead; try Groq again shortly."
+                  : `Groq could not answer (HTTP ${response.status}). Your built-in coach answered instead.`;
+            throw Error(detail);
+          }
+          const data = await response.json();
+          const content = data && data.choices && data.choices[0] &&
+            data.choices[0].message && data.choices[0].message.content;
+          if (typeof content !== "string" || !content.trim())
+            throw Error("Groq returned an empty answer.");
+          ai.messages.push({ role: "assistant", content: content.trim() });
+        } catch (e) {
+          ai.error =
+            e && e.message ? e.message : "Network unavailable; built-in coach answered instead.";
+          ai.messages.push({
+            role: "assistant",
+            content:
+              localCoach(text) +
+              "\n\n— Built-in offline answer; Groq was unavailable.",
+          });
+        } finally {
+          ai.busy = false;
+          render();
+          scrollAI();
+        }
+      }
+
+      function quickAI(text) {
+        const input = $("#aiInput");
+        if (input) input.value = text;
+        sendAI();
+      }
+
       function mistakes() {
         const missed = new Map();
         S.history.forEach((h) => {
@@ -3987,7 +5859,7 @@ ANSWER KEY & SKILL
           const key = h.mode === "mock" ? PAPER_KEYS[paper] : null;
           h.ids.forEach((id, i) => {
             const mock = h.mode === "mock";
-            const correct = mock ? key[i] : BANK[id].correct;
+            const correct = mock ? key[i] : bankItem(id).correct;
             if (h.answers[i] !== correct || (h.confidence && h.confidence[i])) {
               const nkey = mock
                 ? paper === "paper1"
@@ -4009,18 +5881,19 @@ ANSWER KEY & SKILL
         const list = [...missed.values()];
         return (
           pageHead(
-            "Your error notebook",
-            "Mistakes are useful.<br>Repeating them isn’t.",
+            "Error boss",
+            "Mistakes are XP.<br>Repeating them isn’t.",
             "Wrong, blank and uncertain answers land here. Name the cause, write the fix, then retry without the solution.",
           ) +
+          xpBar() +
           (list.length
             ? `<div class="card soft"><h3>${list.length} items to learn from</h3><p>Prioritise the five errors you could most easily avoid next time. Retrying a familiar question checks recall of the method, not unseen-test performance.</p></div>${list
                 .map(
                   (n) =>
-                    `<div class="card"><span class="chip">${n.mock ? "Official " + PAPER_INFO[n.paper || "paper2"].short + " · Q" + (n.id + 1) : BANK[n.id].cat + " · unofficial practice"}</span><h3 style="margin-top:12px">${n.mock ? "Return to the original question and explain why the key is right." : esc(BANK[n.id].stem)}</h3>${
+                    `<div class="card"><span class="chip">${n.mock ? "Official " + PAPER_INFO[n.paper || "paper2"].short + " · Q" + (n.id + 1) : esc(bankItem(n.id).cat) + " · unofficial practice"}</span><h3 style="margin-top:12px">${n.mock ? "Return to the original question and explain why the key is right." : esc(BANK[n.id].stem)}</h3>${
                       n.mock
                         ? `<button class="btn secondary small" onclick="openPaperPage('${n.paper || "paper2"}',${n.id})">Open question + figure ↗</button> <button class="linkbtn" onclick="openResource('${n.paper || "paper2"}')">offline text</button>`
-                        : `<button class="btn secondary small" onclick="startQuiz('retry','${BANK[n.id].cat}',[${n.id}])">Retry without the answer ↗</button>`
+                        : `<button class="btn secondary small" onclick="${n.id >= BANK.length ? `startMathRetry([${n.id}])` : `startQuiz('retry','${bankItem(n.id).cat}',[${n.id}])`}">Retry without the answer ↗</button>`
                     }<label class="field" for="cause${n.key}">What went wrong?</label><select id="cause${n.key}" onchange="updateNote('${n.key}',${n.mock},${n.id},'cause',this.value)">${CAUSES.map(
                       (c) =>
                         `<option ${n.cause === c ? "selected" : ""}>${c}</option>`,
@@ -4029,7 +5902,7 @@ ANSWER KEY & SKILL
                     )}</select><label class="field" for="note${n.key}">My one-sentence fix</label><textarea id="note${n.key}" placeholder="Example: use the original value as the percentage denominator." oninput="updateNote('${n.key}',${n.mock},${n.id},'text',this.value)">${esc(n.text)}</textarea></div>`,
                 )
                 .join("")}`
-            : '<div class="card"><h2>A fresh page.</h2><p>Your diagnostic will give us something concrete to work with.</p><button class="btn" onclick="startQuiz(\'diagnostic\')">Take the diagnostic ↗</button></div>') +
+            : '<div class="card"><h2>No leaks recorded yet.</h2><p>Your maths scan or full mock will give you something concrete to work with. Every miss becomes a repair mission.</p><button class="btn" onclick="startMath(\'diagnostic\')">Start maths scan ↗</button><button class="btn secondary" onclick="startPaper(\'paper2\')">Take full mock ↗</button></div>') +
           foot()
         );
       }
@@ -4055,20 +5928,110 @@ ANSWER KEY & SKILL
         save();
       }
 
+      function orderedRecall() {
+        return RECALL_DECK.map((card, i) => ({ card, i })).sort(
+          (a, b) =>
+            (S.recall["r" + a.i] || 0) - (S.recall["r" + b.i] || 0),
+        );
+      }
+
+      function recallCardAt(pos) {
+        const deck = orderedRecall();
+        return deck[pos % deck.length];
+      }
+
+      function revealRecall() {
+        recallFlipped = true;
+        render();
+      }
+
+      function rateRecall(gotIt) {
+        const entry = recallCardAt(recallIndex);
+        const key = "r" + entry.i;
+        const old = S.recall[key] || 0;
+        S.recall[key] = gotIt ? Math.min(3, old + 1) : 0;
+        recallFlipped = false;
+        recallIndex++;
+        save();
+        render();
+        toast(
+          gotIt
+            ? old >= 2
+              ? "Locked into long-term memory · +10 XP"
+              : "Retrieved. One more successful rep will lock it."
+            : "Good catch. It will return sooner in the deck.",
+        );
+      }
+
       function learn() {
+        const entry = recallCardAt(recallIndex);
+        const card = entry.card;
+        const box = S.recall["r" + entry.i] || 0;
+        const mastered = masteredRecall();
         return (
           pageHead(
-            "Your pocket method book",
-            "A method beats<br>a memorised answer.",
-            "Short, worked examples for a first-time test taker. Read the two cards your diagnostic points to; don’t try to memorise everything.",
+            "Active recall deck",
+            "Close the tab.<br>Say the answer.",
+            "Retrieval beats rereading. Flip only after answering out loud, then rate yourself honestly. Missed cards return sooner.",
           ) +
-          recommendation() +
-          `<div class="grid2">${LESSONS.map(
+          xpBar() +
+          `<section class="recall-shell"><div class="recall-meta"><span class="chip light">${esc(card.tag)} · BOX ${box}/3</span><span>${mastered}/${RECALL_DECK.length} MASTERED</span></div><div class="recall-card ${recallFlipped ? "flipped" : ""}"><span class="recall-kicker">${recallFlipped ? "CHECK YOUR RECALL" : "ANSWER BEFORE FLIPPING"}</span><h2>${esc(recallFlipped ? card.a : card.q)}</h2>${recallFlipped ? "" : `<button class="btn lime" onclick="revealRecall()">Show answer</button>`}</div>${
+            recallFlipped
+              ? `<div class="recall-actions"><button class="btn recall-miss" onclick="rateRecall(false)">I missed it<br><small>Show soon</small></button><button class="btn lime" onclick="rateRecall(true)">I got it<br><small>Next box · +10 XP</small></button></div>`
+              : '<p class="recall-tip">Say or write the answer first. Recognising it is not the same as retrieving it.</p>'
+          }<div class="recall-dots">${RECALL_DECK.map(
+            (_, i) =>
+              `<i class="${(S.recall["r" + i] || 0) >= 2 ? "done" : ""}"></i>`,
+          ).join("")}</div></section>` +
+          `<div class="card"><span class="chip">THE 60-SECOND METHOD BOOK</span><details><summary>Open only the method you need</summary><div class="lesson-grid">${LESSONS.map(
             (l) =>
-              `<article class="card"><span class="chip">${esc(l[0])}</span><h2 style="font-size:24px;margin:12px 0">${esc(l[1])}</h2><p>${esc(l[2])}</p><div class="callout">${esc(l[3])}</div><p class="muted" style="font-size:13px">${esc(l[4])}</p></article>`,
-          ).join("")}</div>` +
+              `<details class="mini-lesson"><summary>${esc(l[0])} · ${esc(l[1])}</summary><p>${esc(l[2])}</p><div class="callout">${esc(l[3])}</div><small>${esc(l[4])}</small></details>`,
+          ).join("")}</div></details></div>` +
           foot()
         );
+      }
+
+      function openRepair() {
+        essayTab = "repair";
+        go("essay");
+      }
+
+      function answerRepair(i) {
+        const drill = REPAIR_DRILLS[repairIndex];
+        if (repairAnswers[repairIndex] !== undefined) return;
+        repairAnswers[repairIndex] = i;
+        render();
+        toast(
+          i === drill.correct
+            ? "Diagnosis correct · now steal the stronger move"
+            : "Not quite. Read why the paragraph fails.",
+        );
+      }
+
+      function moveRepair(d) {
+        repairIndex = Math.max(
+          0,
+          Math.min(REPAIR_DRILLS.length - 1, repairIndex + d),
+        );
+        render();
+      }
+
+      function repairLab() {
+        const d = REPAIR_DRILLS[repairIndex];
+        const picked = repairAnswers[repairIndex];
+        const solved = REPAIR_DRILLS.filter(
+          (drill, i) => repairAnswers[i] === drill.correct,
+        ).length;
+        return `<section class="repair-hero"><div><span class="chip light">15 MINUTES · NO FULL ESSAY</span><h2>Find the crack.<br>Repair the reasoning.</h2><p>Read a weak paragraph, diagnose the exact failure, then compare it with a stronger version. This trains the judgement you can use in the real 30 minutes.</p></div><div class="repair-score"><b>${solved}/${REPAIR_DRILLS.length}</b><span>REPAIRED</span></div></section><section class="card"><div class="row between"><span class="chip">PARAGRAPH ${repairIndex + 1} / ${REPAIR_DRILLS.length} · ${esc(d.short)}</span><span class="pill">${picked === undefined ? "DIAGNOSE IT" : picked === d.correct ? "CLEAN DIAGNOSIS" : "LEAK FOUND"}</span></div><blockquote class="weak-paragraph">${esc(d.weak)}</blockquote><h3>What is the main weakness?</h3><div class="diagnosis-grid">${d.options
+          .map(
+            (option, i) =>
+              `<button class="diagnosis ${picked === i ? "picked" : ""} ${picked !== undefined && i === d.correct ? "correct" : ""}" ${picked !== undefined ? "disabled" : ""} onclick="answerRepair(${i})">${esc(option)}</button>`,
+          )
+          .join("")}</div>${
+          picked !== undefined
+            ? `<div class="callout ${picked === d.correct ? "good-note" : "warning"}"><b>${picked === d.correct ? "Exactly." : "The better diagnosis:"}</b> ${esc(d.fix)}</div><div class="stronger"><span class="chip">A STRONGER MOVE</span><p>${esc(d.better)}</p></div><div class="row between"><button class="btn secondary" ${repairIndex === 0 ? "disabled" : ""} onclick="moveRepair(-1)">← Previous</button><button class="btn" ${repairIndex === REPAIR_DRILLS.length - 1 ? "disabled" : ""} onclick="moveRepair(1)">Repair another →</button></div>`
+            : "<p class=\"muted\"><small>Choose a diagnosis to reveal the fix and a stronger version.</small></p>"
+        }</section><section class="card"><span class="chip">THE 20-SECOND ESSAY CHECK</span><div class="micro-grid"><div><b>1 · Position</b><span>Do I answer the prompt, not just the topic?</span></div><div><b>2 · Reason</b><span>Have I explained why, not merely repeated the claim?</span></div><div><b>3 · Example</b><span>Is the example connected back to the reason?</span></div><div><b>4 · Objection</b><span>Did I answer the strongest other view fairly?</span></div></div><div class="row"><button class="btn secondary small" onclick="setEssayTab('guide')">Open paragraph recipe</button><button class="btn secondary small" onclick="setEssayTab('prompts')">Prompt breakdowns</button><button class="btn secondary small" onclick="setEssayTab('write')">Write a full essay later</button></div></section>`;
       }
 
       function essay() {
@@ -4078,42 +6041,49 @@ ANSWER KEY & SKILL
         const tab = timedMock ? "write" : essayTab;
         const writing =
           !e
-            ? `<div class="card"><span class="chip">30 MINUTES · TWO UNOFFICIAL PROMPTS</span><h2 style="margin-top:15px">Make your first attempt.</h2><p>Never written an essay? Open <b>How to write</b> first. Then choose one prompt after starting. Plan for 4 minutes, write for 21, then revise for 5.</p><div class="callout warning">The official sample-prompt PDF says minimum 250 words; the admissions page says no word limit. Follow your assessment instructions. There is no 650-word target here.</div><div class="row"><button class="btn" onclick="startEssay()">Start 30-minute essay ↗</button><button class="btn secondary" onclick="setEssayTab('guide')">Learn from zero</button><button class="btn secondary" onclick="openResource('responses')">Official samples</button></div></div>`
+            ? `<div class="card"><span class="chip">OPTIONAL · NOT IN YOUR 3-HOUR PLAN</span><h2 style="margin-top:15px">A full essay can wait.</h2><p>Your immediate score lever is paragraph judgement. If you do choose to write, plan for 4 minutes, draft for 21 and revise for 5.</p><div class="callout warning">The official sample-prompt PDF says minimum 250 words; the admissions page says no word limit. Follow your live assessment instructions.</div><div class="row"><button class="btn" onclick="startEssay()">Start 30-minute essay ↗</button><button class="btn secondary" onclick="openResource('responses')">Official samples</button></div></div>`
             : essayWorkspace(e);
         return (
           (timedMock
             ? `<div class="exam-top"><div><b>Essay · ${esc(PAPER_INFO[(S.history.find((h) => h.id === e.mockId) || {}).paper || "paper2"].short)}</b><small>30 minutes · prompt ${e.prompt + 1}</small></div><span class="timer" data-clock="essay" role="timer" aria-live="off"></span><button class="btn secondary small" onclick="go('roadmap')">Save & exit</button></div>`
             : "") +
           pageHead(
-            "The essay studio",
-            tab === "guide"
-              ? "Your first essay.<br>One clear step at a time."
-              : tab === "prompts"
-                ? "Break the prompt.<br>Then build your answer."
-                : "Your ideas.<br>A little more structure.",
-            tab === "guide"
-              ? "A beginner’s guide with a recipe, paragraph map, sentence starters, a full sample and a breakdown of why it works."
-              : tab === "prompts"
-                ? "Choose any of the ten official sample prompts. See the real question, a possible position, an outline, examples and the strongest objection."
-                : "Original writing only. Practise a reasoned position, specific examples, and a fair counterargument—not impressive vocabulary.",
+            tab === "repair" ? "Essay repair gym" : "Essay studio",
+            tab === "repair"
+              ? "No full essay.<br>Still get better."
+              : tab === "guide"
+                ? "Your first essay.<br>One clear step at a time."
+                : tab === "prompts"
+                  ? "Break the prompt.<br>Then build your answer."
+                  : "Your ideas.<br>A little more structure.",
+            tab === "repair"
+              ? "Fast, exam-relevant writing preparation: diagnose weak reasoning, then rehearse stronger paragraph moves in 15 minutes."
+              : tab === "guide"
+                ? "A beginner’s guide with a recipe, paragraph map, sentence starters and a full sample."
+                : tab === "prompts"
+                  ? "Choose any of the ten official sample prompts and build an answer outline."
+                  : "Original writing only. Practise a reasoned position, specific examples and a fair counterargument.",
           ) +
           (timedMock
             ? ""
-            : `<div class="tabs essay-tabs" role="tablist" aria-label="Essay studio sections">${[
-                ["write", "Write"],
+            : `<div class="tabs essay-tabs" role="tablist" aria-label="Essay sections">${[
+                ["repair", "Paragraph repair"],
                 ["guide", "How to write"],
-                ["prompts", "Prompt breakdowns"],
+                ["prompts", "Prompts"],
+                ["write", "Full essay · later"],
               ]
                 .map(
                   ([id, label]) =>
                     `<button role="tab" aria-selected="${tab === id}" class="${tab === id ? "selected" : ""}" onclick="setEssayTab('${id}')">${label}</button>`,
                 )
                 .join("")}</div>`) +
-          (tab === "guide"
-            ? essayGuide()
-            : tab === "prompts"
-              ? promptLab()
-              : writing) +
+          (tab === "repair"
+            ? repairLab()
+            : tab === "guide"
+              ? essayGuide()
+              : tab === "prompts"
+                ? promptLab()
+                : writing) +
           (tab === "write" ? essayArchive() : "") +
           foot()
         );
@@ -4194,7 +6164,7 @@ ANSWER KEY & SKILL
       }
 
       function setEssayTab(tab) {
-        if (!["write", "guide", "prompts"].includes(tab)) return;
+        if (!["repair", "write", "guide", "prompts"].includes(tab)) return;
         essayTab = tab;
         render();
         window.scrollTo(0, 0);
@@ -4407,7 +6377,7 @@ ANSWER KEY & SKILL
         }</p><pre class="restext">${esc(r.text)}</pre></div>`;
       }
 
-      function resources() {
+      function legacyResourceShelf() {
         if (reader && RES[reader]) {
           return (
             pageHead(
@@ -4474,6 +6444,49 @@ ANSWER KEY & SKILL
           ).join("")}</div></section></div>` +
           foot()
         );
+      }
+
+      function finalSheet() {
+        const mock = findLast(S.history, (h) => h.mode === "mock");
+        const links = [
+          ["admissions", "Rules + centre instructions", "The official summary to reread tonight."],
+          ["paper1", "Sample Paper 1 · offline text", "Reading copy; use the Exam hall to attend."],
+          ["paper2", "Sample Paper 2 · offline text", "Avoid the final answer-key section until after the mock."],
+          ["prompts", "Official essay prompts", "Ten prompts for thinking practice."],
+          ["responses", "Official sample responses", "Read after your own attempt."],
+        ];
+        return (
+          pageHead(
+            "Final sheet",
+            "Everything before<br>you enter.",
+            "The only pre-exam reference sheet: rules, pacing, maths triggers, essay structure and logistics. Read once; do not turn it into another notes project.",
+          ) +
+          xpBar() +
+          `<section class="final-grid"><div class="card dark-card"><span class="chip light">THE NIGHT-BEFORE RULE</span><h2>No new syllabus.</h2><p>Use the mock to find leaks, repair the biggest two, recall the core methods and sleep. Your live hall ticket and assessment instructions override any practice interface.</p><div class="row"><button class="btn lime" onclick="go('roadmap')">Back to 3-hour sprint</button><button class="btn ghost" onclick="openResource('admissions')">Official rules ↗</button></div></div><div class="card"><span class="chip">YOUR LIVE DETAILS</span><h3 style="margin-top:12px">${S.logistics.reporting ? esc(S.logistics.reporting) : "Add your reporting time"}</h3><p>${S.logistics.centre ? esc(S.logistics.centre) : "Centre / city not entered"}</p><p><small>Report at least 30 minutes early per the official summary. Keep the hall ticket and a recognised, non-expired government photo ID ready.</small></p><button class="btn secondary small" onclick="document.getElementById('setup').scrollIntoView()">Edit setup</button></div></section>` +
+          `<div class="fact-strip"><div><b>90 min</b><span>40 aptitude MCQs</span></div><div><b>30 min</b><span>1 of 2 essay prompts</span></div><div><b>No −1</b><span>Fill every answer</span></div><div><b>No calculator</b><span>Rough sheets provided</span></div></div>` +
+          `<section class="final-section"><span class="eyebrow">01 · APTITUDE PACING</span><h2>Bank accessible marks. Kill sunk costs.</h2><div class="grid2"><div class="card"><h3>0–55 min · First pass</h3><p>Answer questions with a visible route. No route after roughly 75–90 seconds? Eliminate, choose provisionally, flag and move if the live interface allows it.</p></div><div class="card"><h3>55–80 min · Second pass</h3><p>Return to flagged questions with fresh eyes. Do not let one impressive hard question consume five easy ones.</p></div><div class="card"><h3>80–90 min · Sweep</h3><p>Fill every blank, check question numbers and review marked answers. There is no negative marking, so never leave an item empty.</p></div><div class="card"><h3>Before each answer</h3><p>Read the exact command, units and denominator. For data questions, read title, labels and baseline before calculating. For spatial questions, anchor one corner and sketch.</p></div></div></section>` +
+          `<section class="final-section"><span class="eyebrow">02 · MATHS TRIGGERS</span><h2>See the structure before the arithmetic.</h2><div class="formula-grid"><div><b>Successive %</b><span>Multiply factors. +20% then −20% = 0.96, so −4%.</span></div><div><b>Reverse a change</b><span>After a 20% discount, divide by 0.80—not multiply by 1.20.</span></div><div><b>Average speed</b><span>Equal distances: 2uv/(u+v), not the arithmetic mean.</span></div><div><b>Work together</b><span>Add rates. Times a,b together take ab/(a+b).</span></div><div><b>CI − SI · 3 years</b><span>Pr²(3+r), with r as a decimal. At 10% on ₹10,000: ₹310.</span></div><div><b>Profit sharing</b><span>Use capital × time. ₹50k for 12 months : ₹80k for 8 = 15:16.</span></div><div><b>Geometry</b><span>Perpendicular from centre bisects a chord. Sphere volume = 4πr³/3; cone = πr²h/3.</span></div><div><b>Probability</b><span>Without replacement, update the denominator. Conditional information changes the sample space.</span></div><div><b>Remainders</b><span>Reduce the base, find the power cycle, reduce the exponent.</span></div><div><b>Quadratic signs</b><span>Solve the inequality fully, then apply x&lt;0 or other conditions.</span></div></div></section>` +
+          `<section class="final-section"><span class="eyebrow">03 · ARGUMENTS + ESSAY</span><h2>A position, explained. Not a display of vocabulary.</h2><div class="grid2"><div class="card"><h3>30-minute essay recipe</h3><div class="metricline"><span>0–4 min</span><b>Choose + plan</b></div><div class="metricline"><span>4–25 min</span><b>Draft</b></div><div class="metricline"><span>25–30 min</span><b>Check + repair</b></div><p>Take a position in paragraph 1. Give two distinct reasons, each with an example. Handle the strongest objection fairly. Synthesise in the conclusion; do not add a new argument.</p><button class="btn secondary small" onclick="go('essay')">Practise paragraph repair ↗</button></div><div class="card"><h3>Four argument traps</h3><ul class="compact-list"><li><b>Straw man:</b> distorting an objection instead of answering it.</li><li><b>Ad hominem:</b> attacking the person rather than the reasoning.</li><li><b>Correlation ≠ causation:</b> consider reverse causation and third factors.</li><li><b>Biased sample:</b> large does not mean representative.</li></ul><p><small>Official sources differ on wording: admissions says “no word limit”; the sample PDF says minimum 250 words. Practically, exceed 250 and follow your live instructions.</small></p></div></div></section>` +
+          `<section class="final-section" id="setup"><span class="eyebrow">04 · LOGISTICS</span><h2>Remove tomorrow’s decisions tonight.</h2><div class="columns"><section><div class="card soft"><label class="field" for="centre">Centre / city (optional)</label><input type="text" id="centre" value="${esc(S.logistics.centre)}" oninput="S.logistics.centre=this.value;save()" placeholder="Your test centre"><label class="field" for="reporting">Reporting time from your instructions</label><input type="text" id="reporting" value="${esc(S.logistics.reporting)}" oninput="S.logistics.reporting=this.value;save()" placeholder="e.g. 8:30 AM"><label class="field" for="mode">Essay input mode</label><select id="mode" onchange="S.logistics.mode=this.value;save()">${INPUT_MODES.map(
+            (m) =>
+              `<option ${S.logistics.mode === m ? "selected" : ""}>${m}</option>`,
+          ).join("")}</select></div><div class="card"><h3>Your final checklist</h3>${CHECKS.map(
+            (c, i) =>
+              `<div class="task" style="grid-template-columns:22px 1fr"><input id="check${i}" type="checkbox" ${S.checks[i] ? "checked" : ""} onchange="S.checks[${i}]=this.checked;save()"><label for="check${i}" style="font-size:13px">${c}</label></div>`,
+          ).join("")}</div></section><section><div class="card"><h3>Centre rules worth remembering</h3><ul class="compact-list"><li>Hall ticket + recognised, non-expired government photo ID.</li><li>No phones, smartwatches, earphones or other electronics.</li><li>No personal stationery or rough paper; rough sheets are provided.</li><li>No exit until you finish; washroom visits only before or after active sections.</li><li>Personal transparent water bottles are allowed; water is provided.</li><li>Plan transit and pickup; parking and seating are not guaranteed.</li></ul></div><div class="card"><h3>Your local backup</h3><p><small>Progress lives in this browser. Export before changing devices. Backups exclude your Groq key.</small></p><div class="row"><button class="btn secondary small" onclick="exportBackup()">Export progress ↓</button><button class="btn secondary small" onclick="$('#importFile').click()">Import backup ↑</button></div><button class="btn danger small" style="margin-top:12px" onclick="if(confirm('Clear ALL local answers, drafts, task checks and notes? Export a backup first.')){S=blank();save();render();toast('Local progress cleared.');}">Reset local progress</button></div></section></div></section>` +
+          `<section class="final-section"><span class="eyebrow">05 · OFFICIAL ORIGINALS</span><h2>Embedded. Available when you need them.</h2><div class="card">${links
+            .map(
+              ([k, t, d]) =>
+                `<div class="resource"><div><b>${t}</b><small>${d}</small></div><button class="btn secondary small" onclick="openResource('${k}')">Read ↗</button></div>`,
+            )
+            .join("")}</div><div class="row"><button class="btn secondary small" onclick="downloadResourcePack()">Download text pack ↓</button><a class="btn secondary small" href="${OFFICIAL.drive}" target="_blank" rel="noopener">My Drive folder (sign-in) ↗</a></div><p><small>Resource source check: ${esc(RES.checked)}. Personal Drive access is not required by the app.</small></p></section>` +
+          foot()
+        );
+      }
+
+      function resources() {
+        if (reader && RES[reader]) return legacyResourceShelf();
+        return finalSheet();
       }
 
       function exportBackup() {
