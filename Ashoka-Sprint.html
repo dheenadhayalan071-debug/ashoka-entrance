@@ -2826,6 +2826,389 @@
       body.exam .game-hud {
         display: none;
       }
+      /* ============ HOME + GLOBAL PAGE NAVIGATION ============ */
+      .page-tools {
+        max-width: 1200px;
+        margin: 0 auto 14px;
+        padding: 9px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 7px 24px rgba(36, 31, 71, 0.05);
+        position: sticky;
+        top: 8px;
+        z-index: 16;
+        backdrop-filter: blur(14px);
+      }
+      .page-tools-buttons {
+        display: flex;
+        gap: 7px;
+      }
+      .back-btn,
+      .home-btn {
+        min-height: 42px;
+        border-radius: 12px;
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        font-weight: 900;
+        cursor: pointer;
+      }
+      .back-btn {
+        border-color: #c9bddf;
+        background: #ede7ff;
+        color: #5840ae;
+        font-size: 14px;
+      }
+      .home-btn {
+        background: white;
+        color: var(--ink);
+      }
+      .back-btn:hover,
+      .home-btn:hover {
+        filter: brightness(0.97);
+        transform: translateY(-1px);
+      }
+      .back-btn:focus-visible,
+      .home-btn:focus-visible {
+        outline: 3px solid #9b7bff;
+        outline-offset: 2px;
+      }
+      .back-btn:disabled,
+      .home-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+        transform: none;
+      }
+      .breadcrumb {
+        font-size: 12px;
+        font-weight: 900;
+        color: var(--muted);
+        letter-spacing: 0.03em;
+      }
+      .home-hero {
+        overflow: hidden;
+        border-radius: 28px;
+        background: linear-gradient(135deg, #30215f, #7254c7 54%, #9b5ad8);
+        color: white;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        min-height: 470px;
+        box-shadow: 0 24px 58px rgba(52, 36, 101, 0.2);
+      }
+      .home-copy {
+        padding: 58px 42px 44px 54px;
+        position: relative;
+      }
+      .home-copy:after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(204, 255, 102, 0.09);
+        right: -100px;
+        bottom: -120px;
+      }
+      .home-copy h1 {
+        font-size: clamp(42px, 5vw, 66px);
+        line-height: 0.98;
+        margin: 20px 0;
+      }
+      .home-copy h1 span {
+        color: var(--lime);
+      }
+      .home-copy p {
+        max-width: 610px;
+        color: #e6dffb;
+        line-height: 1.65;
+        font-size: 17px;
+      }
+      .home-proof {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+        font-size: 12px;
+        color: #e9e1fa;
+        font-weight: 800;
+      }
+      .home-player {
+        margin: 28px 28px 28px 0;
+        background: #17132c;
+        border: 1px solid #4c3d6c;
+        border-radius: 24px;
+        padding: 23px;
+        text-align: center;
+      }
+      .home-player-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .home-streak {
+        color: #ffd580;
+        font-weight: 900;
+        font-size: 13px;
+      }
+      .home-companion {
+        font-size: 78px;
+        margin: 20px 0 6px;
+        filter: drop-shadow(0 10px 18px rgba(204, 255, 102, 0.18));
+      }
+      .home-player h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+      }
+      .home-player p {
+        color: #c9bce4;
+        font-size: 12px;
+      }
+      .home-xp {
+        height: 10px;
+        background: #39304e;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 16px 0;
+      }
+      .home-xp i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #71e5ef, var(--lime));
+      }
+      .home-next {
+        padding: 16px;
+        border: 1px solid #463b60;
+        border-radius: 14px;
+        background: #241d3c;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 14px;
+      }
+      .home-next small {
+        color: #a696c4;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        font-weight: 900;
+      }
+      .home-next b {
+        color: white;
+        font-size: 14px;
+      }
+      .home-next span {
+        color: #b7a9cc;
+        font-size: 11px;
+      }
+      .home-mini-quests {
+        margin-top: 16px;
+        padding: 20px 24px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .home-mini-quests > div:first-child {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .home-mini-map {
+        display: flex;
+        gap: 8px;
+      }
+      .home-mini-map span {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--muted);
+        font-weight: 900;
+        background: #f8f6fc;
+      }
+      .home-mini-map .done {
+        color: #153c24;
+        background: var(--lime);
+        border-color: var(--lime);
+      }
+      .home-mini-map .current {
+        border-color: var(--purple);
+        color: var(--purple);
+        box-shadow: 0 0 0 3px #eee7ff;
+      }
+      .home-arenas {
+        margin-top: 32px;
+      }
+      .home-arenas h2 {
+        font-size: 28px;
+        margin: 5px 0 0;
+      }
+      .mode-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .mode-card {
+        text-align: left;
+        min-height: 210px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: white;
+        padding: 22px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        transition: 0.17s ease;
+      }
+      .mode-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px rgba(44, 32, 75, 0.1);
+        border-color: var(--purple);
+      }
+      .mode-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+        font-weight: 900;
+        background: #ede6ff;
+        color: #5a3fa7;
+      }
+      .mode-card.maths .mode-icon {
+        background: #e3f7ff;
+        color: #136c9b;
+      }
+      .mode-card.exam .mode-icon {
+        background: #ffe9e0;
+        color: #aa4926;
+      }
+      .mode-card.essay .mode-icon {
+        background: #e9f8e9;
+        color: #277247;
+      }
+      .mode-card.ai .mode-icon {
+        background: #fff1bd;
+        color: #806311;
+      }
+      .mode-card b {
+        font-size: 17px;
+        margin-top: 18px;
+      }
+      .mode-card small {
+        color: var(--muted);
+        line-height: 1.5;
+        margin-top: 8px;
+        flex: 1;
+      }
+      .mode-card em {
+        color: var(--purple);
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 900;
+        margin-top: 12px;
+      }
+      .home-footer-card {
+        margin-top: 24px;
+        border-radius: 22px;
+        background: #dff4e8;
+        border: 1px solid #b8ddc8;
+        padding: 26px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .home-footer-card h2 {
+        margin: 10px 0 6px;
+      }
+      .home-footer-card p {
+        color: #426351;
+        margin: 0;
+      }
+      @media (max-width: 900px) {
+        .home-hero {
+          grid-template-columns: 1fr;
+        }
+        .home-copy {
+          padding: 38px 30px 20px;
+        }
+        .home-player {
+          margin: 22px;
+        }
+        .mode-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 620px) {
+        .page-tools {
+          top: 5px;
+          margin-bottom: 10px;
+        }
+        .home-btn {
+          width: 42px;
+          padding: 8px;
+          font-size: 0;
+        }
+        .home-btn:first-letter {
+          font-size: 20px;
+        }
+        .breadcrumb {
+          font-size: 11px;
+        }
+        .home-copy {
+          padding: 30px 22px 14px;
+        }
+        .home-copy h1 {
+          font-size: 39px;
+        }
+        .home-copy p {
+          font-size: 15px;
+        }
+        .home-player {
+          margin: 16px;
+          padding: 18px;
+        }
+        .home-mini-quests {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .home-mini-map {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .home-mini-map span {
+          width: 34px;
+          height: 34px;
+        }
+        .mode-grid {
+          grid-template-columns: 1fr;
+        }
+        .mode-card {
+          min-height: 175px;
+        }
+        .home-footer-card {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .home-proof {
+          gap: 10px;
+        }
+      }
+
     </style>
   </head>
   <body>
@@ -4703,6 +5086,9 @@ ANSWER KEY & SKILL
       let sessionXP = 0;
       let gameLevelReady = false;
       let previousGameLevel = 1;
+      let renderedView = null;
+      let viewTrail = [];
+      let backNavigation = false;
 
       function defaultDay() {
         const now = new Date();
@@ -4724,7 +5110,7 @@ ANSWER KEY & SKILL
 
       const blank = () => ({
         version: 1,
-        view: "roadmap",
+        view: "home",
         day: defaultDay(),
         budget: { ...DEFAULT_BUDGET },
         tasks: {},
@@ -5158,6 +5544,7 @@ ANSWER KEY & SKILL
       }
 
       const navs = [
+        ["home", "⌂", "Home"],
         ["roadmap", "◷", "3-hour sprint"],
         ["practice", "∑", "Maths lab"],
         ["exam", "▣", "Exam hall"],
@@ -5168,6 +5555,7 @@ ANSWER KEY & SKILL
         ["resources", "✓", "Final sheet"],
       ];
       const NAV_THEME = {
+        home: ["#6c5ce7", "#ece7ff"],
         roadmap: ["#6c5ce7", "#ece7ff"],
         practice: ["#8b5cf6", "#f0e9ff"],
         exam: ["#2563eb", "#e4efff"],
@@ -5187,12 +5575,48 @@ ANSWER KEY & SKILL
       ];
 
       function go(v) {
+        if (!navs.some((n) => n[0] === v)) return;
         reader = null;
         if (v !== "exam") pendingPaper = null;
         S.view = v;
         save();
         render();
         window.scrollTo(0, 0);
+      }
+
+      function goBack() {
+        if (pageViewer) {
+          pageViewer = null;
+          render();
+          return;
+        }
+        if (reader) {
+          closeResource();
+          return;
+        }
+        if (pendingPaper) {
+          cancelPaper();
+          return;
+        }
+        let previous = viewTrail.pop();
+        while (previous && previous === S.view) previous = viewTrail.pop();
+        if (!previous) {
+          if (S.view === "home") return;
+          previous = "home";
+        }
+        backNavigation = true;
+        S.view = previous;
+        save();
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function pageTools() {
+        const current = navs.find((n) => n[0] === S.view) || navs[0];
+        const atHome = S.view === "home";
+        const canBack =
+          !atHome || viewTrail.length > 0 || reader || pageViewer || pendingPaper;
+        return `<div class="page-tools"><div class="page-tools-buttons"><button class="back-btn" onclick="goBack()" ${canBack ? "" : "disabled"} aria-label="Go back to previous page">← Back</button><button class="home-btn" onclick="go('home')" ${atHome ? "disabled" : ""} aria-label="Go to home page">⌂ Home</button></div><span class="breadcrumb">${current[1]} ${esc(current[2])}</span></div>`;
       }
 
       function openResource(key) {
@@ -5218,6 +5642,13 @@ ANSWER KEY & SKILL
       function render() {
         const keepY = keepScrollOnce ? window.scrollY : null;
         keepScrollOnce = false;
+        if (renderedView !== null && renderedView !== S.view) {
+          if (backNavigation) backNavigation = false;
+          else if (viewTrail[viewTrail.length - 1] !== renderedView)
+            viewTrail.push(renderedView);
+          if (viewTrail.length > 30) viewTrail.shift();
+        }
+        renderedView = S.view;
         const examMode =
           (S.view === "exam" &&
             (pendingPaper || (S.active && S.active.mode === "mock"))) ||
@@ -5234,6 +5665,7 @@ ANSWER KEY & SKILL
           })
           .join("");
         const views = {
+          home: landing,
           roadmap,
           practice: mathLab,
           exam: examHall,
@@ -5244,7 +5676,8 @@ ANSWER KEY & SKILL
           resources,
         };
         $("#app").innerHTML =
-          (views[S.view] || roadmap)() +
+          (examMode ? "" : pageTools()) +
+          (views[S.view] || landing)() +
           (pageViewer
             ? `<div class="viewer" role="dialog" aria-modal="true" aria-label="Official question page"><div class="viewer-bar"><span class="chip" style="color:white">${esc(PAPER_INFO[pageViewer.paper].short)} · PAGE ${pageViewer.page}</span><button class="btn lime small" onclick="pageViewer=null;render()">Close ×</button></div><img src="${PAPER_PAGES[pageViewer.paper][pageViewer.page - 1]}" alt="${esc(PAPER_INFO[pageViewer.paper].title)}, page ${pageViewer.page}"></div>`
             : "");
@@ -5556,6 +5989,58 @@ ANSWER KEY & SKILL
             return `<option value="${m}" ${selected === m ? "selected" : ""}>${label} hours</option>`;
           })
           .join("");
+      }
+
+      function landing() {
+        const next = nextTask();
+        const level = levelInfo();
+        const maths = findLast(S.history, (h) => h.mathKind);
+        const mock = findLast(S.history, (h) => h.mode === "mock");
+        const modes = [
+          [
+            "∑",
+            "Maths boss lab",
+            maths
+              ? `Latest scan ${maths.score}/${maths.ids.length}. Keep climbing.`
+              : "Find your weakest skill in 10 minutes.",
+            "practice",
+            "maths",
+          ],
+          [
+            "▣",
+            "CBT exam hall",
+            mock
+              ? `Latest mock ${mock.score}/40. Review or retry.`
+              : "One official paper. Real clock. No pauses.",
+            "exam",
+            "exam",
+          ],
+          [
+            "✦",
+            "Essay repair gym",
+            "No full essay tonight. Train the paragraph moves.",
+            "essay",
+            "essay",
+          ],
+          [
+            "⚡",
+            "AI + offline coach",
+            ai.key
+              ? "Groq key added. Ask your next move."
+              : "Ask for a plan, hint or five-question quiz.",
+            "ai",
+            "ai",
+          ],
+        ];
+        return `<section class="home-hero"><div class="home-copy"><span class="chip light">ASHOKA ENTRANCE · FINAL 180</span><h1>Your final hours.<br><span>One clear mission.</span></h1><p>One maths scan. One boss battle. One real mock. Then repair, recall and stop—wrapped in a game you can actually finish.</p><div class="row"><button class="btn lime" onclick="go('roadmap')">${next ? "Continue quest" : "Review quest map"} ↗</button><button class="btn ghost" onclick="startMath('diagnostic')">Quick maths scan</button></div><div class="home-proof"><span>✓ No busywork</span><span>✓ Works offline</span><span>✓ Progress stays local</span></div></div><div class="home-player"><div class="home-player-top"><span class="chip light">PLAYER PROFILE</span><span class="home-streak">🔥 ${currentStreak()}</span></div><div class="home-companion">${avatarForLevel(level.level)}</div><h2>Level ${level.level} · ${esc(level.name)}</h2><p>${level.xp} XP · ${250 - level.into} XP to level ${level.level + 1}</p><div class="home-xp"><i style="width:${(level.into / 250) * 100}%"></i></div><div class="home-next"><small>NEXT QUEST</small><b>${next ? esc(next.t[0]) : "Sprint cleared. Protect your sleep."}</b><span>${next ? `${next.t[1]} minutes · tap to open the quest map` : "No extra mock. No new chapter."}</span></div><button class="btn lime" onclick="go('roadmap')">Open quest map ↗</button></div></section><section class="home-mini-quests" aria-label="Sprint progress"><div><span class="eyebrow">YOUR SPRINT</span><b>${doneCount()} of ${totalCount()} quests cleared</b></div><div class="home-mini-map">${SPRINT_TASKS.map(
+          (t, i) =>
+            `<span class="${S.tasks[`7-${i}`] ? "done" : ""} ${next && next.i === i ? "current" : ""}" title="${esc(t[0])}">${S.tasks[`7-${i}`] ? "✓" : i + 1}</span>`,
+        ).join("")}</div></section><section class="home-arenas"><div class="row between"><div><span class="eyebrow">CHOOSE YOUR ARENA</span><h2>Jump straight into a quest.</h2></div><button class="linkbtn" onclick="go('resources')">Final sheet ↗</button></div><div class="mode-grid">${modes
+          .map(
+            ([icon, title, text, view, theme]) =>
+              `<button class="mode-card ${theme}" onclick="go('${view}')"><span class="mode-icon">${icon}</span><b>${esc(title)}</b><small>${esc(text)}</small><em>Enter arena →</em></button>`,
+          )
+          .join("")}</div></section><section class="home-footer-card"><div><span class="chip">EVERYTHING IN ONE PLACE</span><h2>Official paper. Real prep. Zero tab-hopping.</h2><p>80 official questions, 25 embedded figures, 35 preserved paper pages and the pre-exam rules—ready in your pocket.</p></div><button class="btn secondary" onclick="go('exam')">Enter exam hall ↗</button></section>`;
       }
 
       function roadmap() {
@@ -6047,7 +6532,7 @@ ANSWER KEY & SKILL
 
       function examInstructions(key) {
         const meta = PAPER_INFO[key];
-        return `<div class="cbt"><div class="cbt-top"><div><h1>${esc(meta.title)}</h1><small>Computer-Based Test · General Instructions</small></div><div class="cbt-candidate">Personal rehearsal<br>Not the live admissions interface</div></div><div class="cbt-instructions"><span class="chip">READ BEFORE YOU BEGIN</span><h1>Ashoka Aptitude Assessment</h1><p>Sample paper · English · 40 multiple-choice questions</p><div class="cbt-facts"><div class="cbt-fact"><b>90</b><span>MINUTES</span></div><div class="cbt-fact"><b>40</b><span>QUESTIONS</span></div><div class="cbt-fact"><b>+1</b><span>PER CORRECT</span></div><div class="cbt-fact"><b>0</b><span>NEGATIVE MARKING</span></div></div><h2>Instructions</h2><ol><li>The timer starts when you select <b>I am ready to begin</b>. It cannot be paused.</li><li>Each question has one correct option. Select an option, then use <b>Save &amp; Next</b>.</li><li><b>Mark for Review &amp; Next</b> saves your answer and flags the question for review.</li><li>The question palette shows answered, not-answered and review states. Select any number to jump.</li><li>Use <b>Clear Response</b> to remove the selected option. There is no penalty for a wrong answer, so attempt all 40.</li><li>Figures are embedded with their questions. No calculator, external resource or downloaded PDF is needed.</li><li>After aptitude, your 30-minute On-the-Spot Essay starts immediately.</li></ol><div class="cbt-note"><b>Phone setup:</b> keep this browser tab open. The clock continues if you switch apps or reload. This is a personal rehearsal using the official sample paper, not Ashoka’s live admissions interface.</div><div class="row" style="margin-top:20px"><button class="btn" onclick="beginPaper()">I am ready to begin ↗</button><button class="btn secondary" onclick="cancelPaper()">Back to exam hall</button></div></div></div>`;
+        return `<div class="cbt"><div class="cbt-top"><div><h1>${esc(meta.title)}</h1><small>Computer-Based Test · General Instructions</small></div><div class="cbt-candidate">Personal rehearsal<br>Not the live admissions interface</div></div><div class="cbt-instructions"><span class="chip">READ BEFORE YOU BEGIN</span><h1>Ashoka Aptitude Assessment</h1><p>Sample paper · English · 40 multiple-choice questions</p><div class="cbt-facts"><div class="cbt-fact"><b>90</b><span>MINUTES</span></div><div class="cbt-fact"><b>40</b><span>QUESTIONS</span></div><div class="cbt-fact"><b>+1</b><span>PER CORRECT</span></div><div class="cbt-fact"><b>0</b><span>NEGATIVE MARKING</span></div></div><h2>Instructions</h2><ol><li>The timer starts when you select <b>I am ready to begin</b>. It cannot be paused.</li><li>Each question has one correct option. Select an option, then use <b>Save &amp; Next</b>.</li><li><b>Mark for Review &amp; Next</b> saves your answer and flags the question for review.</li><li>The question palette shows answered, not-answered and review states. Select any number to jump.</li><li>Use <b>Clear Response</b> to remove the selected option. There is no penalty for a wrong answer, so attempt all 40.</li><li>Figures are embedded with their questions. No calculator, external resource or downloaded PDF is needed.</li><li>After aptitude, your 30-minute On-the-Spot Essay starts immediately.</li></ol><div class="cbt-note"><b>Phone setup:</b> keep this browser tab open. The clock continues if you switch apps or reload. This is a personal rehearsal using the official sample paper, not Ashoka’s live admissions interface.</div><div class="row" style="margin-top:20px"><button class="btn" onclick="beginPaper()">I am ready to begin ↗</button><button class="btn secondary" onclick="cancelPaper()" aria-label="Back to exam hall">← Back to exam hall</button></div></div></div>`;
       }
 
       function questionStatus(q, i) {
@@ -6083,7 +6568,7 @@ ANSWER KEY & SKILL
             : q.seen && q.seen[p]
               ? "Not answered"
               : "Not visited";
-        return `<div class="cbt"><div class="cbt-top"><div><h1>${esc(meta.title)}</h1><small>Computer-Based Test · Aptitude Section</small></div><div class="cbt-candidate">Candidate: Personal Practice<br>Mode: English · CBT</div><div class="cbt-timer"><span>Time Left</span><span class="timer" data-clock="quiz" role="timer" aria-live="off"></span></div></div><div class="cbt-meta"><span>Question <b>${p + 1}</b> of 40</span><span>${answered} answered · ${reviewed} marked for review</span><span>Marks: +1.00 · 0.00</span><button class="cbt-btn" onclick="exitExam()">Exit</button></div><div class="cbt-layout"><section class="cbt-question"><div class="cbt-qhead"><b>Question ${p + 1}</b><span class="cbt-status">${status}</span></div><div class="cbt-qbody"><div class="cbt-stem">${esc(data.q)}</div>${figures
+        return `<div class="cbt"><div class="cbt-top"><div><h1>${esc(meta.title)}</h1><small>Computer-Based Test · Aptitude Section</small></div><div class="cbt-candidate">Candidate: Personal Practice<br>Mode: English · CBT</div><div class="cbt-timer"><span>Time Left</span><span class="timer" data-clock="quiz" role="timer" aria-live="off"></span></div></div><div class="cbt-meta"><span>Question <b>${p + 1}</b> of 40</span><span>${answered} answered · ${reviewed} marked for review</span><span>Marks: +1.00 · 0.00</span><button class="cbt-btn" onclick="exitExam()" aria-label="Back to previous page; timer continues">← Back / Exit</button></div><div class="cbt-layout"><section class="cbt-question"><div class="cbt-qhead"><b>Question ${p + 1}</b><span class="cbt-status">${status}</span></div><div class="cbt-qbody"><div class="cbt-stem">${esc(data.q)}</div>${figures
           .map(
             (src, i) =>
               `<div class="cbt-figure"><img src="${src}" alt="Official figure ${i + 1} for question ${p + 1}"></div>`,
@@ -6118,7 +6603,7 @@ ANSWER KEY & SKILL
             "Leave the exam screen? The timer will keep running. Use the Exam hall tab to return.",
           )
         )
-          go("roadmap");
+          goBack();
       }
 
       function markReviewNext() {
@@ -6815,7 +7300,7 @@ ANSWER KEY & SKILL
             : essayWorkspace(e);
         return (
           (timedMock
-            ? `<div class="exam-top"><div><b>Essay · ${esc(PAPER_INFO[(S.history.find((h) => h.id === e.mockId) || {}).paper || "paper2"].short)}</b><small>30 minutes · prompt ${e.prompt + 1}</small></div><span class="timer" data-clock="essay" role="timer" aria-live="off"></span><button class="btn secondary small" onclick="go('roadmap')">Save & exit</button></div>`
+            ? `<div class="exam-top"><div><b>Essay · ${esc(PAPER_INFO[(S.history.find((h) => h.id === e.mockId) || {}).paper || "paper2"].short)}</b><small>30 minutes · prompt ${e.prompt + 1}</small></div><span class="timer" data-clock="essay" role="timer" aria-live="off"></span><button class="btn secondary small" onclick="go('roadmap')" aria-label="Back to quest map; essay remains saved">← Back · Save & exit</button></div>`
             : "") +
           pageHead(
             tab === "repair" ? "Essay repair gym" : "Essay studio",
@@ -7337,6 +7822,16 @@ ANSWER KEY & SKILL
       window.addEventListener("beforeunload", save);
 
       load();
+      if (S.active && S.active.mode === "mock") S.view = "exam";
+      else if (S.active) S.view = "practice";
+      else if (
+        S.essay &&
+        S.essay.kind === "mock" &&
+        !S.essay.finished &&
+        !S.essay.revision
+      )
+        S.view = "essay";
+      else S.view = "home";
       if (!storageOK) $("#storageWarning").classList.remove("hidden");
       if (recovered) $("#recoveryWarning").classList.remove("hidden");
       render();

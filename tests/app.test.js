@@ -17,7 +17,7 @@ const API = `;globalThis.__API__ = {
   validate, blank, render, tick, submitQuiz, finishEssay, doneCount, totalCount,
   startQuiz, startPaper, beginPaper, cancelPaper, openPaperPage, jumpQuestion,
   answer, saveNext, markReviewNext, clearAnswer, exitExam, reviewMock, examHall,
-  act, openResource, closeResource, load, save, findLast, shuffle,
+  act, go, goBack, openResource, closeResource, load, save, findLast, shuffle,
   startEssay, setEssayTab, setGuidePrompt,
   catStats, weakestCat,
   MATH_BANK, REPAIR_DRILLS, RECALL_DECK, SPRINT_TASKS, AI_MODELS,
@@ -194,7 +194,7 @@ test("corrupt localStorage is reset with a recovery notice", () => {
   const { api } = loadApp({ version: 1, view: "roadmap", history: "not-an-array" });
   assert.equal(api.recovered, true);
   assert.deepEqual(Array.from(api.S.history), []);
-  assert.equal(api.S.view, "roadmap");
+  assert.equal(api.S.view, "home");
 });
 
 test("late mock timeout gives a fresh, usable 30-minute essay", () => {
@@ -352,7 +352,7 @@ test("root index entry point stays identical to the portable app", () => {
 test("compressed roadmap uses six high-yield tasks for the final 180 minutes", () => {
   const { api, document } = loadApp();
   assert.equal(api.totalCount(), 6);
-  api.render();
+  api.go("roadmap");
   const text = document.querySelector("#app").innerHTML;
   assert.match(text, /Three hours\. Six moves\./);
   assert.match(text, /10-minute maths scan/);
@@ -951,7 +951,7 @@ test("Groq connection test verifies the pasted key and selected model", async ()
 
 test("colour quest HUD, quest map and rewards render without changing task count", () => {
   const { api, document } = loadApp();
-  api.render();
+  api.go("roadmap");
   const hud = document.querySelector("#gameHud").innerHTML;
   assert.match(hud, /LVL 1/);
   assert.match(hud, /🐣/);
@@ -982,4 +982,53 @@ test("maths and recall interactions expose hit feedback and XP rewards", () => {
   api.revealRecall();
   api.rateRecall(true);
   assert.equal(api.S.recall.r0, 1);
+});
+
+test("home is a useful landing page with every arena and navigation", () => {
+  const { api, document } = loadApp();
+  assert.equal(api.S.view, "home");
+  const app = document.querySelector("#app").innerHTML;
+  assert.match(app, /Your final hours\./);
+  assert.match(app, /CHOOSE YOUR ARENA/);
+  assert.match(app, /Maths boss lab/);
+  assert.match(app, /CBT exam hall/);
+  assert.match(app, /Essay repair gym/);
+  assert.match(app, /AI \+ offline coach/);
+  assert.equal((app.match(/class="mode-card/g) || []).length, 4);
+  assert.match(app, /class="back-btn"[^>]*disabled/);
+  const nav = document.querySelector("#nav").innerHTML;
+  assert.match(nav, /Home/);
+  assert.match(nav, /3-hour sprint/);
+});
+
+test("back returns through in-app pages before closing overlays", () => {
+  const { api } = loadApp();
+  api.go("resources");
+  api.openResource("admissions");
+  assert.equal(api.S.view, "resources");
+  assert.ok(api.reader);
+  api.goBack();
+  assert.equal(api.reader, null);
+  assert.equal(api.S.view, "resources");
+  api.goBack();
+  assert.equal(api.S.view, "home");
+  api.go("roadmap");
+  api.go("practice");
+  api.go("exam");
+  api.goBack();
+  assert.equal(api.S.view, "practice");
+  api.goBack();
+  assert.equal(api.S.view, "roadmap");
+});
+
+test("active CBT and timed essay expose safe back controls", () => {
+  const { api, document } = loadApp();
+  api.go("exam");
+  api.startPaper("paper2");
+  let app = document.querySelector("#app").innerHTML;
+  assert.match(app, /← Back to exam hall/);
+  api.beginPaper();
+  app = document.querySelector("#app").innerHTML;
+  assert.match(app, /← Back \/ Exit/);
+  assert.match(app, /timer continues/);
 });
