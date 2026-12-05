@@ -13,6 +13,7 @@ Vercel serves the repository as a static site with no build command. `index.html
 Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, account, analytics or required runtime network dependency. The only optional network feature is Groq in the AI coach.
 
 - Works from `file://` or any static host.
+- Opens on a dedicated **Home** landing page with direct arena cards for the quest map, Maths lab, CBT exam hall, Essay repair gym and AI coach. A consistent **Back** control retraces in-app pages, while the **Home** shortcut returns to the landing page. Back closes resource readers/page previews first; active CBT and timed-essay screens keep safe, clearly labelled exits.
 - The complete phone workflow is in-app: a compressed three-hour sprint, adaptive Maths lab, computer-based Exam hall, official figures, question palette, timer, review, paragraph-repair gym, active-recall deck, optional AI coach, error boss and final sheet.
 - Essay preparation no longer requires a full essay tonight. The default Paragraph repair mode teaches diagnosis through short weak-to-strong paragraph comparisons; the from-zero guide, annotated sample, sentence starters and all ten official prompt breakdowns remain available.
 - All official resource text and all 35 paper pages are embedded for offline use.
@@ -77,6 +78,7 @@ Use **Download text pack** in the app to save the resource text, or save the HTM
 
 ## What changed in this revision
 
+- Added the **Home** landing page and global Back/Home navigation, including safe back controls in the CBT and timed essay, with tests for page history and overlay dismissal.
 - Replaced the generic “e-exam” presentation with a dedicated **Exam hall** tab and a CBT-style, one-question-per-screen environment.
 - Rebuilt both official papers as 80 structured CBT questions with 25 cropped official figures, realistic exam controls, question-palette states and instructions.
 - Embedded all 35 official paper pages, including diagrams, with per-question page mapping and an in-app zoom/review viewer.
