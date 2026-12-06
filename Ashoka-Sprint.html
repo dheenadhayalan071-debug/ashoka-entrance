@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://api.groq.com; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Ashoka Sprint · Final 180</title>
+    <title>Ashoka Sprint · Last 30</title>
     <style>
       :root {
         --bg: #f5f4ef;
@@ -1418,7 +1418,7 @@
           font-size: 18px;
         }
       }
-      /* Final 180 · playful, focused high-yield layer */
+      /* Last 30 · playful, focused high-yield layer */
       .btn.lime {
         background: var(--lime);
         color: #173c31;
@@ -3227,7 +3227,7 @@
         >
       </div>
       <div class="header-right">
-        <span class="desktop">FINAL 180 · </span><span class="exam-label">EXAM TOMORROW</span>
+        <span class="desktop">LAST 30 · </span><span class="exam-label">EXAM MODE</span>
         <div id="gameHud" class="game-hud" aria-label="Game progress"></div>
       </div>
     </header>
@@ -4405,40 +4405,40 @@
 
       const SPRINT_TASKS = [
         [
-          "10-minute maths scan",
-          10,
-          "Ten exam-level questions. Instant feedback finds the skill to attack.",
-          "mathdiag",
+          "Settle + read the rules",
+          3,
+          "Water, toilet, seat and documents. Know the two sections. Then breathe out slowly.",
+          "last30rules",
         ],
         [
-          "Maths boss battle",
-          25,
-          "Eight harder questions aimed at your weakest area. Hints cost no time; guessing blindly does.",
-          "mathboss",
+          "Maths formula sweep",
+          7,
+          "Only the triggers on the final sheet. No fresh questions and no chapter rereading.",
+          "last30maths",
         ],
         [
-          "Paper 2 · full CBT mock",
-          90,
-          "Forty unseen official questions, real palette, real clock. No pauses.",
-          "paper2",
+          "Reasoning traps + pacing",
+          5,
+          "Refresh assumptions, sampling, causation and the 55/80/90-minute aptitude checkpoints.",
+          "last30reasoning",
         ],
         [
-          "Repair the mock's biggest leaks",
-          15,
-          "Review wrong, blank and guessed answers. Reopen the original figure when needed.",
-          "mockreview",
-        ],
-        [
-          "Essay paragraph repair",
-          15,
-          "No full essay. Diagnose weak paragraphs, then compare with stronger versions.",
+          "One paragraph rescue",
+          7,
+          "Diagnose one weak paragraph and steal its stronger move. Do not start a full essay.",
           "paragraph",
         ],
         [
-          "Final recall + logistics",
-          10,
-          "Flip the must-know deck, check reporting instructions and stop on time.",
-          "finalsheet",
+          "Five-card rapid recall",
+          5,
+          "Five cards, answered out loud. Stop after five even if you want more.",
+          "last30recall",
+        ],
+        [
+          "Logistics + hard stop",
+          3,
+          "Hall ticket, ID, route and reporting time. Then put the screen away and breathe.",
+          "last30logistics",
         ],
       ];
 
@@ -5089,6 +5089,7 @@ ANSWER KEY & SKILL
       let renderedView = null;
       let viewTrail = [];
       let backNavigation = false;
+      let quickRecall = false;
 
       function defaultDay() {
         const now = new Date();
@@ -5124,6 +5125,7 @@ ANSWER KEY & SKILL
         checks: {},
         rubric: {},
         lastResult: null,
+        last30: null,
       });
       let S = blank();
 
@@ -5456,6 +5458,28 @@ ANSWER KEY & SKILL
           assert(finite(d.lastResult), "Invalid result pointer.");
         }
 
+        let last30 = null;
+        if (d.last30 !== undefined && d.last30 !== null) {
+          assert(isObj(d.last30), "Invalid Last 30 timer.");
+          assert(
+            finite(d.last30.start) &&
+              finite(d.last30.deadline) &&
+              d.last30.deadline > d.last30.start &&
+              d.last30.deadline - d.last30.start <= 3600000,
+            "Invalid Last 30 timer.",
+          );
+          assert(
+            d.last30.finished === undefined ||
+              typeof d.last30.finished === "boolean",
+            "Invalid Last 30 timer.",
+          );
+          last30 = {
+            start: d.last30.start,
+            deadline: d.last30.deadline,
+            finished: d.last30.finished === true,
+          };
+        }
+
         const recall = {};
         if (d.recall !== undefined) {
           assert(isObj(d.recall), "Invalid recall data.");
@@ -5486,6 +5510,7 @@ ANSWER KEY & SKILL
           checks,
           rubric,
           lastResult: d.lastResult ?? null,
+          last30,
         };
       }
 
@@ -5545,7 +5570,7 @@ ANSWER KEY & SKILL
 
       const navs = [
         ["home", "⌂", "Home"],
-        ["roadmap", "◷", "3-hour sprint"],
+        ["roadmap", "◷", "Last 30"],
         ["practice", "∑", "Maths lab"],
         ["exam", "▣", "Exam hall"],
         ["essay", "✦", "Essay repair"],
@@ -5956,6 +5981,11 @@ ANSWER KEY & SKILL
         return keys.sort((a, b) => cs[a].r / cs[a].n - cs[b].r / cs[b].n)[0];
       }
       function act(a) {
+        if (a === "last30rules") return openFinalSection("rules");
+        if (a === "last30maths") return openFinalSection("maths");
+        if (a === "last30reasoning") return openFinalSection("reasoning");
+        if (a === "last30recall") return startLast30Recall();
+        if (a === "last30logistics") return openFinalSection("setup");
         if (a === "mathdiag") return startMath("diagnostic");
         if (a === "mathboss") return startMath("boss", weakestMathCat());
         if (a === "paragraph") return openRepair();
@@ -5981,6 +6011,55 @@ ANSWER KEY & SKILL
         go(a);
       }
 
+      function openFinalSection(id) {
+        go("resources");
+        setTimeout(() => {
+          const target = document.querySelector("#" + id);
+          if (target) target.scrollIntoView({ block: "start" });
+        }, 40);
+      }
+
+      function beginLast30() {
+        const now = Date.now();
+        if (
+          !S.last30 ||
+          S.last30.finished ||
+          S.last30.deadline <= now
+        ) {
+          S.last30 = {
+            start: now,
+            deadline: now + 30 * 60000,
+            finished: false,
+          };
+          save();
+        }
+        go("roadmap");
+      }
+
+      function restartLast30() {
+        if (
+          !confirm(
+            "Restart the 30-minute timer? Your checklist progress stays saved.",
+          )
+        )
+          return;
+        const now = Date.now();
+        S.last30 = {
+          start: now,
+          deadline: now + 30 * 60000,
+          finished: false,
+        };
+        save();
+        render();
+      }
+
+      function startLast30Recall() {
+        quickRecall = true;
+        recallIndex = 0;
+        recallFlipped = false;
+        go("learn");
+      }
+
       function budgetOptions(selected) {
         return [240, 270, 300]
           .map((m) => {
@@ -5994,74 +6073,69 @@ ANSWER KEY & SKILL
       function landing() {
         const next = nextTask();
         const level = levelInfo();
-        const maths = findLast(S.history, (h) => h.mathKind);
-        const mock = findLast(S.history, (h) => h.mode === "mock");
         const modes = [
           [
             "∑",
-            "Maths boss lab",
-            maths
-              ? `Latest scan ${maths.score}/${maths.ids.length}. Keep climbing.`
-              : "Find your weakest skill in 10 minutes.",
-            "practice",
+            "Maths formula sweep",
+            "Seven minutes of triggers. No fresh questions.",
+            "openFinalSection('maths')",
             "maths",
           ],
           [
-            "▣",
-            "CBT exam hall",
-            mock
-              ? `Latest mock ${mock.score}/40. Review or retry.`
-              : "One official paper. Real clock. No pauses.",
-            "exam",
+            "◈",
+            "Reasoning + pacing",
+            "Five minutes on traps, checkpoints and easy marks.",
+            "openFinalSection('reasoning')",
             "exam",
           ],
           [
             "✦",
-            "Essay repair gym",
-            "No full essay tonight. Train the paragraph moves.",
-            "essay",
+            "One paragraph rescue",
+            "One diagnosis. One stronger move. No full essay.",
+            "openRepair()",
             "essay",
           ],
           [
             "⚡",
-            "AI + offline coach",
-            ai.key
-              ? "Groq key added. Ask your next move."
-              : "Ask for a plan, hint or five-question quiz.",
-            "ai",
+            "Five-card rapid recall",
+            "Answer out loud, then stop after card five.",
+            "startLast30Recall()",
             "ai",
           ],
         ];
-        return `<section class="home-hero"><div class="home-copy"><span class="chip light">ASHOKA ENTRANCE · FINAL 180</span><h1>Your final hours.<br><span>One clear mission.</span></h1><p>One maths scan. One boss battle. One real mock. Then repair, recall and stop—wrapped in a game you can actually finish.</p><div class="row"><button class="btn lime" onclick="go('roadmap')">${next ? "Continue quest" : "Review quest map"} ↗</button><button class="btn ghost" onclick="startMath('diagnostic')">Quick maths scan</button></div><div class="home-proof"><span>✓ No busywork</span><span>✓ Works offline</span><span>✓ Progress stays local</span></div></div><div class="home-player"><div class="home-player-top"><span class="chip light">PLAYER PROFILE</span><span class="home-streak">🔥 ${currentStreak()}</span></div><div class="home-companion">${avatarForLevel(level.level)}</div><h2>Level ${level.level} · ${esc(level.name)}</h2><p>${level.xp} XP · ${250 - level.into} XP to level ${level.level + 1}</p><div class="home-xp"><i style="width:${(level.into / 250) * 100}%"></i></div><div class="home-next"><small>NEXT QUEST</small><b>${next ? esc(next.t[0]) : "Sprint cleared. Protect your sleep."}</b><span>${next ? `${next.t[1]} minutes · tap to open the quest map` : "No extra mock. No new chapter."}</span></div><button class="btn lime" onclick="go('roadmap')">Open quest map ↗</button></div></section><section class="home-mini-quests" aria-label="Sprint progress"><div><span class="eyebrow">YOUR SPRINT</span><b>${doneCount()} of ${totalCount()} quests cleared</b></div><div class="home-mini-map">${SPRINT_TASKS.map(
+        return `<section class="home-hero"><div class="home-copy"><span class="chip light">ASHOKA ENTRANCE · LAST 30</span><h1>Last 30 minutes.<br><span>Calm. Clear. Done.</span></h1><p>No new mock. No full essay. Six short stops: rules, maths triggers, argument traps, one paragraph, five recall cards and logistics.</p><div class="row"><button class="btn lime" onclick="beginLast30()">${next ? "Start Last 30" : "Run it again"} ↗</button><button class="btn ghost" onclick="go('resources')">Open final sheet</button></div><div class="home-proof"><span>✓ No new material</span><span>✓ 30-minute timer</span><span>✓ Hard stop</span></div></div><div class="home-player"><div class="home-player-top"><span class="chip light">PLAYER PROFILE</span><span class="home-streak">🔥 ${currentStreak()}</span></div><div class="home-companion">${avatarForLevel(level.level)}</div><h2>Level ${level.level} · ${esc(level.name)}</h2><p>${level.xp} XP · ${250 - level.into} XP to level ${level.level + 1}</p><div class="home-xp"><i style="width:${(level.into / 250) * 100}%"></i></div><div class="home-next"><small>NEXT CALM MOVE</small><b>${next ? esc(next.t[0]) : "You are ready. Put the screen away."}</b><span>${next ? `${next.t[1]} minutes · no overrun` : "No more questions. No more scrolling."}</span></div><button class="btn lime" onclick="beginLast30()">${next ? "Begin the 30 minutes" : "Back to the finish line"} ↗</button></div></section><section class="home-mini-quests" aria-label="Last 30 progress"><div><span class="eyebrow">LAST 30</span><b>${doneCount()} of ${totalCount()} calm moves cleared</b></div><div class="home-mini-map">${SPRINT_TASKS.map(
           (t, i) =>
             `<span class="${S.tasks[`7-${i}`] ? "done" : ""} ${next && next.i === i ? "current" : ""}" title="${esc(t[0])}">${S.tasks[`7-${i}`] ? "✓" : i + 1}</span>`,
-        ).join("")}</div></section><section class="home-arenas"><div class="row between"><div><span class="eyebrow">CHOOSE YOUR ARENA</span><h2>Jump straight into a quest.</h2></div><button class="linkbtn" onclick="go('resources')">Final sheet ↗</button></div><div class="mode-grid">${modes
+        ).join("")}</div></section><section class="home-arenas"><div class="row between"><div><span class="eyebrow">ONLY THE ESSENTIALS</span><h2>Nothing new. Just ready.</h2></div><button class="linkbtn" onclick="go('resources')">Final sheet ↗</button></div><div class="mode-grid">${modes
           .map(
-            ([icon, title, text, view, theme]) =>
-              `<button class="mode-card ${theme}" onclick="go('${view}')"><span class="mode-icon">${icon}</span><b>${esc(title)}</b><small>${esc(text)}</small><em>Enter arena →</em></button>`,
+            ([icon, title, text, action, theme]) =>
+              `<button class="mode-card ${theme}" onclick="${action}"><span class="mode-icon">${icon}</span><b>${esc(title)}</b><small>${esc(text)}</small><em>Open now →</em></button>`,
           )
-          .join("")}</div></section><section class="home-footer-card"><div><span class="chip">EVERYTHING IN ONE PLACE</span><h2>Official paper. Real prep. Zero tab-hopping.</h2><p>80 official questions, 25 embedded figures, 35 preserved paper pages and the pre-exam rules—ready in your pocket.</p></div><button class="btn secondary" onclick="go('exam')">Enter exam hall ↗</button></section>`;
+          .join("")}</div></section><section class="home-footer-card"><div><span class="chip">HARD STOP AT 00:00</span><h2>Do not add “one more thing.”</h2><p>If a task runs long, skip it. Calm recall beats anxious cramming. Your live hall ticket and assessment instructions override this app.</p></div><button class="btn secondary" onclick="go('resources')">Open final sheet ↗</button></section>`;
       }
 
       function roadmap() {
         const next = nextTask();
         const pct = Math.round((doneCount() / totalCount()) * 100);
-        const mh = findLast(S.history, (h) => h.mathKind === "diagnostic");
-        const mock = findLast(S.history, (h) => h.mode === "mock");
         const planned = SPRINT_TASKS.reduce((n, t) => n + t[1], 0);
+        const timerRunning =
+          S.last30 &&
+          !S.last30.finished &&
+          S.last30.deadline > Date.now();
+        const timerDone = S.last30 && S.last30.finished;
         return (
           pageHead(
-            "Final 180",
-            "Three hours. Six moves.<br>No busywork.",
-            "A compressed, exam-level plan for your last full preparation block. Built around active recall, instant feedback and one real mock.",
+            "Last 30",
+            "Thirty minutes.<br>Six calm moves.",
+            "A final, deliberately small sequence. No mock, no new chapter and no full essay—just the essentials and a hard stop.",
           ) +
-          `<section class="sprint-hero"><div><span class="chip light">YOUR NEXT BEST MOVE</span><h2>${next ? esc(next.t[0]) : "You cleared the sprint."}</h2><p>${next ? esc(next.t[2]) : "Stop adding material. Use the final sheet for a light review and protect your sleep."}</p><div class="row"><button class="btn lime" onclick="${next ? `act('${next.t[3]}')` : "go('resources')"}">${next ? `Start now · ${next.t[1]} min` : "Open final sheet"} ↗</button><button class="btn ghost" onclick="go('ai')">Ask the coach</button></div></div><div class="countdown"><b>180</b><span>MINUTES</span><i>${planned} planned + ${180 - planned} buffer</i></div></section>` +
+          `<section class="sprint-hero"><div><span class="chip light">${timerRunning ? "TIMER RUNNING" : timerDone ? "TIME'S UP · STOP HERE" : "YOUR LAST-30 PLAN"}</span><h2>${next ? esc(next.t[0]) : "You are ready. Put the screen away."}</h2><p>${next ? esc(next.t[2]) : "Stop adding material. Get your documents together, breathe slowly and follow your reporting instructions."}</p><div class="row"><button class="btn lime" onclick="${next ? `act('${next.t[3]}')` : "beginLast30()"}">${next ? `Open · ${next.t[1]} min` : "Run a fresh timer"} ↗</button><button class="btn ghost" onclick="go('ai')">Ask the coach</button></div></div><div class="countdown"><b class="timer" data-clock="last30">${timerRunning ? "30:00" : timerDone ? "00:00" : "30:00"}</b><span>${timerRunning ? "TIME LEFT" : timerDone ? "TIME'S UP" : "MINUTES · READY"}</span><i>${planned} min planned · no buffer</i><button class="linkbtn" style="color:white;margin-top:9px" onclick="restartLast30()">${timerRunning ? "Restart timer" : "Start timer"}</button></div></section>` +
           xpBar() +
-          `<div class="stats"><div class="stat"><b>${doneCount()}<span style="font-size:15px"> / ${totalCount()}</span></b><span>HIGH-YIELD TASKS</span></div><div class="stat"><b>${mh ? mh.score + "/" + mh.ids.length : "?"}</b><span>${mh ? "MATHS SCAN · NOT A CUTOFF" : "MATHS LEVEL UNKNOWN"}</span></div><div class="stat"><b>${mock ? mock.score + "/40" : "0/40"}</b><span>${mock ? "OFFICIAL MOCK COMPLETE" : "FULL MOCK STILL TO DO"}</span></div></div>` +
-          `<div class="columns sprint-columns"><section><div class="row between"><h2 style="margin:0">The only list that matters</h2><span class="chip">${pct}% COMPLETE</span></div><p class="muted">Do them in order. Each task is a direct score lever—not another note-making session.</p><div class="quest-map">${SPRINT_TASKS.map(
+          `<div class="stats"><div class="stat"><b>${doneCount()}<span style="font-size:15px"> / ${totalCount()}</span></b><span>CALM MOVES DONE</span></div><div class="stat"><b>0</b><span>NEW MOCKS</span></div><div class="stat"><b>${planned}</b><span>MINUTES · HARD STOP</span></div></div>` +
+          `<div class="columns sprint-columns"><section><div class="row between"><h2 style="margin:0">The only list that matters</h2><span class="chip">${pct}% COMPLETE</span></div><p class="muted">In order. If a step runs long, skip it. Completion is not the goal—calm recall is.</p><div class="quest-map">${SPRINT_TASKS.map(
             (t, i) =>
               `<div class="quest-step ${S.tasks[`7-${i}`] ? "complete" : ""} ${next && next.i === i ? "active" : ""}" style="--quest:${QUEST_COLORS[i][0]};--quest-bg:${QUEST_COLORS[i][1]}"><div class="quest-marker" aria-hidden="true">${S.tasks[`7-${i}`] ? "✓" : i + 1}</div><div class="task sprint-task ${S.tasks[`7-${i}`] ? "done" : ""} ${next && next.i === i ? "current" : ""}"><input type="checkbox" id="s${i}" ${S.tasks[`7-${i}`] ? "checked" : ""} aria-label="Mark ${esc(t[0])} done" onchange="toggleTask(${i},this.checked)"><label for="s${i}"><b>${esc(t[0])}</b><span class="time-pill">${t[1]} min</span><small>${esc(t[2])}</small></label><button class="linkbtn" aria-label="Start ${esc(t[0])}" onclick="act('${t[3]}')">↗</button></div></div>`,
-          ).join("")}</div><div class="callout"><b>15-minute buffer:</b> use it for a toilet/water break or an overrun. Do not add a second mock. If you finish early, stop and sleep.</div></section><section><div class="card boss-card"><span class="chip light">YOUR MATHS BOSS</span><h3 style="margin-top:12px">${mh ? "Weakness located. Now attack it." : "Find your weakest skill."}</h3><p>${mh ? "The boss battle adapts to your latest maths scan and keeps questions at exam level." : "The 10-question scan identifies your leak. No syllabus wandering and no easy worksheet."}</p><button class="btn lime" onclick="startMath('${mh ? "boss" : "diagnostic"}')">${mh ? "Fight the boss" : "Start maths scan"} ↗</button></div><div class="card coach-card"><span class="chip">AI + OFFLINE COACH</span><h3 style="margin-top:12px">Stuck? Ask for the next move.</h3><p>Get a 3-hour plan, a Socratic maths hint, a paragraph diagnosis or a last-minute oral quiz. Optional Groq key; the built-in coach works without one.</p><button class="btn secondary" onclick="go('ai')">Open AI coach ↗</button></div><div class="card"><span class="eyebrow">DELIBERATELY REMOVED</span><ul class="compact-list"><li>No second full mock</li><li>No 30-minute essay tonight</li><li>No rewriting notes</li><li>No reading the whole resource shelf</li><li>No low-value 19-task checklist</li></ul></div></section></div>` +
+          ).join("")}</div><div class="callout"><b>Hard stop at 00:00:</b> no second pass, no extra mock and no “one last” chapter. Get to the exam calmly.</div></section><section><div class="card boss-card"><span class="chip light">THE LAST-30 RULE</span><h3 style="margin-top:12px">Nothing new.</h3><p>Do not start a mock, learn a chapter or write a full essay. Use only the final sheet and one paragraph repair.</p><button class="btn lime" onclick="go('resources')">Open final sheet ↗</button></div><div class="card coach-card"><span class="chip">AI + OFFLINE COACH</span><h3 style="margin-top:12px">Need a calm next move?</h3><p>Ask for a 30-minute plan, a maths trigger, the paragraph check or a quick oral quiz. The offline coach works without a key.</p><button class="btn secondary" onclick="go('ai')">Open AI coach ↗</button></div><div class="card"><span class="eyebrow">DELIBERATELY REMOVED</span><ul class="compact-list"><li>No full CBT mock</li><li>No full essay</li><li>No new chapter or formula list</li><li>No rewriting notes</li><li>No review after the hard stop</li></ul></div></section></div>` +
           foot()
         );
       }
@@ -7018,7 +7092,7 @@ ANSWER KEY & SKILL
       }
 
       function aiSystemPrompt() {
-        return `You are Ashoka Sprint's concise exam coach. The student has about three hours of full preparation, has not completed a full mock, has an unknown maths baseline, needs exam-level difficulty, and cannot write a full essay tonight. Recommend short, high-yield actions, active recall and paragraph-repair—not more notes or resources. Never invent Ashoka rules, official sources or statistics; tell the student to follow live instructions where uncertain. For maths, ask where they are stuck and give one Socratic hint before a full solution. Be warm, direct and playful without being childish. Current progress: ${performanceContext()}`;
+        return `You are Ashoka Sprint's concise exam coach. The student is in the final 30 minutes before the assessment. Recommend only calm, brief final retrieval: rules, pacing, maths triggers, argument traps, one paragraph repair and logistics. Do not start a mock, a new chapter, a full essay or another resource. Keep the student calm and tell them to stop at the hard deadline. Never invent Ashoka rules, official sources or statistics; tell the student to follow live instructions where uncertain. For maths, ask where they are stuck and give one Socratic hint before a full solution. Be warm, direct and playful without being childish. Current progress: ${performanceContext()}`;
       }
 
       function scrollAI() {
@@ -7205,7 +7279,14 @@ ANSWER KEY & SKILL
         S.recall[key] = gotIt ? Math.min(3, old + 1) : 0;
         recallFlipped = false;
         recallIndex++;
+        const quickDone = quickRecall && recallIndex >= 5;
+        if (quickDone) quickRecall = false;
         save();
+        if (quickDone) {
+          go("roadmap");
+          toast("Five cards done. Stop retrieving and return to Last 30.");
+          return;
+        }
         render();
         if (gotIt) rewardPop("+10 XP", "recall");
         toast(
@@ -7224,18 +7305,22 @@ ANSWER KEY & SKILL
         const mastered = masteredRecall();
         return (
           pageHead(
-            "Active recall deck",
-            "Close the tab.<br>Say the answer.",
-            "Retrieval beats rereading. Flip only after answering out loud, then rate yourself honestly. Missed cards return sooner.",
+            quickRecall ? "Last 30 · rapid recall" : "Active recall deck",
+            quickRecall
+              ? "Five cards.<br>Then stop."
+              : "Close the tab.<br>Say the answer.",
+            quickRecall
+              ? "Answer out loud before flipping. After card five you return automatically to the Last 30 plan."
+              : "Retrieval beats rereading. Flip only after answering out loud, then rate yourself honestly. Missed cards return sooner.",
           ) +
           xpBar() +
-          `<section class="recall-shell"><div class="recall-meta"><span class="chip light">${esc(card.tag)} · BOX ${box}/3</span><span>${mastered}/${RECALL_DECK.length} MASTERED</span></div><div class="recall-card ${recallFlipped ? "flipped" : ""}"><span class="recall-kicker">${recallFlipped ? "CHECK YOUR RECALL" : "ANSWER BEFORE FLIPPING"}</span><h2>${esc(recallFlipped ? card.a : card.q)}</h2>${recallFlipped ? "" : `<button class="btn lime" onclick="revealRecall()">Show answer</button>`}</div>${
+          `<section class="recall-shell"><div class="recall-meta"><span class="chip light">${quickRecall ? `LAST 30 · CARD ${Math.min(recallIndex + 1, 5)} / 5` : `${esc(card.tag)} · BOX ${box}/3`}</span><span>${quickRecall ? "STOP AFTER FIVE" : `${mastered}/${RECALL_DECK.length} MASTERED`}</span></div><div class="recall-card ${recallFlipped ? "flipped" : ""}"><span class="recall-kicker">${recallFlipped ? "CHECK YOUR RECALL" : "ANSWER BEFORE FLIPPING"}</span><h2>${esc(recallFlipped ? card.a : card.q)}</h2>${recallFlipped ? "" : `<button class="btn lime" onclick="revealRecall()">Show answer</button>`}</div>${
             recallFlipped
               ? `<div class="recall-actions"><button class="btn recall-miss" onclick="rateRecall(false)">I missed it<br><small>Show soon</small></button><button class="btn lime" onclick="rateRecall(true)">I got it<br><small>Next box · +10 XP</small></button></div>`
               : '<p class="recall-tip">Say or write the answer first. Recognising it is not the same as retrieving it.</p>'
-          }<div class="recall-dots">${RECALL_DECK.map(
+          }<div class="recall-dots">${(quickRecall ? RECALL_DECK.slice(0, 5) : RECALL_DECK).map(
             (_, i) =>
-              `<i class="${(S.recall["r" + i] || 0) >= 2 ? "done" : ""}"></i>`,
+              `<i class="${(quickRecall ? i < recallIndex : (S.recall["r" + i] || 0) >= 2) ? "done" : ""}"></i>`,
           ).join("")}</div></section>` +
           `<div class="card"><span class="chip">THE 60-SECOND METHOD BOOK</span><details><summary>Open only the method you need</summary><div class="lesson-grid">${LESSONS.map(
             (l) =>
@@ -7296,7 +7381,7 @@ ANSWER KEY & SKILL
         const tab = timedMock ? "write" : essayTab;
         const writing =
           !e
-            ? `<div class="card"><span class="chip">OPTIONAL · NOT IN YOUR 3-HOUR PLAN</span><h2 style="margin-top:15px">A full essay can wait.</h2><p>Your immediate score lever is paragraph judgement. If you do choose to write, plan for 4 minutes, draft for 21 and revise for 5.</p><div class="callout warning">The official sample-prompt PDF says minimum 250 words; the admissions page says no word limit. Follow your live assessment instructions.</div><div class="row"><button class="btn" onclick="startEssay()">Start 30-minute essay ↗</button><button class="btn secondary" onclick="openResource('responses')">Official samples</button></div></div>`
+            ? `<div class="card"><span class="chip">OPTIONAL · NOT IN YOUR LAST 30</span><h2 style="margin-top:15px">A full essay can wait.</h2><p>Your immediate score lever is paragraph judgement. If you do choose to write, plan for 4 minutes, draft for 21 and revise for 5.</p><div class="callout warning">The official sample-prompt PDF says minimum 250 words; the admissions page says no word limit. Follow your live assessment instructions.</div><div class="row"><button class="btn" onclick="startEssay()">Start 30-minute essay ↗</button><button class="btn secondary" onclick="openResource('responses')">Official samples</button></div></div>`
             : essayWorkspace(e);
         return (
           (timedMock
@@ -7712,16 +7797,16 @@ ANSWER KEY & SKILL
         ];
         return (
           pageHead(
-            "Final sheet",
-            "Everything before<br>you enter.",
-            "The only pre-exam reference sheet: rules, pacing, maths triggers, essay structure and logistics. Read once; do not turn it into another notes project.",
+            "Last 30 sheet",
+            "Only what you<br>need now.",
+            "One calm pre-exam sheet: rules, pacing, maths triggers, argument traps, essay structure and logistics. Read once, then stop.",
           ) +
           xpBar() +
-          `<section class="final-grid"><div class="card dark-card"><span class="chip light">THE NIGHT-BEFORE RULE</span><h2>No new syllabus.</h2><p>Use the mock to find leaks, repair the biggest two, recall the core methods and sleep. Your live hall ticket and assessment instructions override any practice interface.</p><div class="row"><button class="btn lime" onclick="go('roadmap')">Back to 3-hour sprint</button><button class="btn ghost" onclick="openResource('admissions')">Official rules ↗</button></div></div><div class="card"><span class="chip">YOUR LIVE DETAILS</span><h3 style="margin-top:12px">${S.logistics.reporting ? esc(S.logistics.reporting) : "Add your reporting time"}</h3><p>${S.logistics.centre ? esc(S.logistics.centre) : "Centre / city not entered"}</p><p><small>Report at least 30 minutes early per the official summary. Keep the hall ticket and a recognised, non-expired government photo ID ready.</small></p><button class="btn secondary small" onclick="document.getElementById('setup').scrollIntoView()">Edit setup</button></div></section>` +
+          `<section class="final-grid" id="rules"><div class="card dark-card"><span class="chip light">THE LAST-30 RULE</span><h2>No new material.</h2><p>Use this sheet for a light final retrieval. Do not start a mock or a chapter now. Your live hall ticket and assessment instructions override any practice interface.</p><div class="row"><button class="btn lime" onclick="go('roadmap')">Back to Last 30</button><button class="btn ghost" onclick="openResource('admissions')">Official rules ↗</button></div></div><div class="card"><span class="chip">YOUR LIVE DETAILS</span><h3 style="margin-top:12px">${S.logistics.reporting ? esc(S.logistics.reporting) : "Add your reporting time"}</h3><p>${S.logistics.centre ? esc(S.logistics.centre) : "Centre / city not entered"}</p><p><small>Report at least 30 minutes early per the official summary. Keep the hall ticket and a recognised, non-expired government photo ID ready.</small></p><button class="btn secondary small" onclick="document.getElementById('setup').scrollIntoView()">Edit setup</button></div></section>` +
           `<div class="fact-strip"><div><b>90 min</b><span>40 aptitude MCQs</span></div><div><b>30 min</b><span>1 of 2 essay prompts</span></div><div><b>No −1</b><span>Fill every answer</span></div><div><b>No calculator</b><span>Rough sheets provided</span></div></div>` +
-          `<section class="final-section"><span class="eyebrow">01 · APTITUDE PACING</span><h2>Bank accessible marks. Kill sunk costs.</h2><div class="grid2"><div class="card"><h3>0–55 min · First pass</h3><p>Answer questions with a visible route. No route after roughly 75–90 seconds? Eliminate, choose provisionally, flag and move if the live interface allows it.</p></div><div class="card"><h3>55–80 min · Second pass</h3><p>Return to flagged questions with fresh eyes. Do not let one impressive hard question consume five easy ones.</p></div><div class="card"><h3>80–90 min · Sweep</h3><p>Fill every blank, check question numbers and review marked answers. There is no negative marking, so never leave an item empty.</p></div><div class="card"><h3>Before each answer</h3><p>Read the exact command, units and denominator. For data questions, read title, labels and baseline before calculating. For spatial questions, anchor one corner and sketch.</p></div></div></section>` +
-          `<section class="final-section"><span class="eyebrow">02 · MATHS TRIGGERS</span><h2>See the structure before the arithmetic.</h2><div class="formula-grid"><div><b>Successive %</b><span>Multiply factors. +20% then −20% = 0.96, so −4%.</span></div><div><b>Reverse a change</b><span>After a 20% discount, divide by 0.80—not multiply by 1.20.</span></div><div><b>Average speed</b><span>Equal distances: 2uv/(u+v), not the arithmetic mean.</span></div><div><b>Work together</b><span>Add rates. Times a,b together take ab/(a+b).</span></div><div><b>CI − SI · 3 years</b><span>Pr²(3+r), with r as a decimal. At 10% on ₹10,000: ₹310.</span></div><div><b>Profit sharing</b><span>Use capital × time. ₹50k for 12 months : ₹80k for 8 = 15:16.</span></div><div><b>Geometry</b><span>Perpendicular from centre bisects a chord. Sphere volume = 4πr³/3; cone = πr²h/3.</span></div><div><b>Probability</b><span>Without replacement, update the denominator. Conditional information changes the sample space.</span></div><div><b>Remainders</b><span>Reduce the base, find the power cycle, reduce the exponent.</span></div><div><b>Quadratic signs</b><span>Solve the inequality fully, then apply x&lt;0 or other conditions.</span></div></div></section>` +
-          `<section class="final-section"><span class="eyebrow">03 · ARGUMENTS + ESSAY</span><h2>A position, explained. Not a display of vocabulary.</h2><div class="grid2"><div class="card"><h3>30-minute essay recipe</h3><div class="metricline"><span>0–4 min</span><b>Choose + plan</b></div><div class="metricline"><span>4–25 min</span><b>Draft</b></div><div class="metricline"><span>25–30 min</span><b>Check + repair</b></div><p>Take a position in paragraph 1. Give two distinct reasons, each with an example. Handle the strongest objection fairly. Synthesise in the conclusion; do not add a new argument.</p><button class="btn secondary small" onclick="go('essay')">Practise paragraph repair ↗</button></div><div class="card"><h3>Four argument traps</h3><ul class="compact-list"><li><b>Straw man:</b> distorting an objection instead of answering it.</li><li><b>Ad hominem:</b> attacking the person rather than the reasoning.</li><li><b>Correlation ≠ causation:</b> consider reverse causation and third factors.</li><li><b>Biased sample:</b> large does not mean representative.</li></ul><p><small>Official sources differ on wording: admissions says “no word limit”; the sample PDF says minimum 250 words. Practically, exceed 250 and follow your live instructions.</small></p></div></div></section>` +
+          `<section class="final-section" id="pacing"><span class="eyebrow">01 · APTITUDE PACING</span><h2>Bank accessible marks. Kill sunk costs.</h2><div class="grid2"><div class="card"><h3>0–55 min · First pass</h3><p>Answer questions with a visible route. No route after roughly 75–90 seconds? Eliminate, choose provisionally, flag and move if the live interface allows it.</p></div><div class="card"><h3>55–80 min · Second pass</h3><p>Return to flagged questions with fresh eyes. Do not let one impressive hard question consume five easy ones.</p></div><div class="card"><h3>80–90 min · Sweep</h3><p>Fill every blank, check question numbers and review marked answers. There is no negative marking, so never leave an item empty.</p></div><div class="card"><h3>Before each answer</h3><p>Read the exact command, units and denominator. For data questions, read title, labels and baseline before calculating. For spatial questions, anchor one corner and sketch.</p></div></div></section>` +
+          `<section class="final-section" id="maths"><span class="eyebrow">02 · MATHS TRIGGERS</span><h2>See the structure before the arithmetic.</h2><div class="formula-grid"><div><b>Successive %</b><span>Multiply factors. +20% then −20% = 0.96, so −4%.</span></div><div><b>Reverse a change</b><span>After a 20% discount, divide by 0.80—not multiply by 1.20.</span></div><div><b>Average speed</b><span>Equal distances: 2uv/(u+v), not the arithmetic mean.</span></div><div><b>Work together</b><span>Add rates. Times a,b together take ab/(a+b).</span></div><div><b>CI − SI · 3 years</b><span>Pr²(3+r), with r as a decimal. At 10% on ₹10,000: ₹310.</span></div><div><b>Profit sharing</b><span>Use capital × time. ₹50k for 12 months : ₹80k for 8 = 15:16.</span></div><div><b>Geometry</b><span>Perpendicular from centre bisects a chord. Sphere volume = 4πr³/3; cone = πr²h/3.</span></div><div><b>Probability</b><span>Without replacement, update the denominator. Conditional information changes the sample space.</span></div><div><b>Remainders</b><span>Reduce the base, find the power cycle, reduce the exponent.</span></div><div><b>Quadratic signs</b><span>Solve the inequality fully, then apply x&lt;0 or other conditions.</span></div></div></section>` +
+          `<section class="final-section" id="reasoning"><span class="eyebrow">03 · ARGUMENTS + ESSAY</span><h2>A position, explained. Not a display of vocabulary.</h2><div class="grid2"><div class="card"><h3>30-minute essay recipe</h3><div class="metricline"><span>0–4 min</span><b>Choose + plan</b></div><div class="metricline"><span>4–25 min</span><b>Draft</b></div><div class="metricline"><span>25–30 min</span><b>Check + repair</b></div><p>Take a position in paragraph 1. Give two distinct reasons, each with an example. Handle the strongest objection fairly. Synthesise in the conclusion; do not add a new argument.</p><button class="btn secondary small" onclick="go('essay')">Practise paragraph repair ↗</button></div><div class="card"><h3>Four argument traps</h3><ul class="compact-list"><li><b>Straw man:</b> distorting an objection instead of answering it.</li><li><b>Ad hominem:</b> attacking the person rather than the reasoning.</li><li><b>Correlation ≠ causation:</b> consider reverse causation and third factors.</li><li><b>Biased sample:</b> large does not mean representative.</li></ul><p><small>Official sources differ on wording: admissions says “no word limit”; the sample PDF says minimum 250 words. Practically, exceed 250 and follow your live instructions.</small></p></div></div></section>` +
           `<section class="final-section" id="setup"><span class="eyebrow">04 · LOGISTICS</span><h2>Remove tomorrow’s decisions tonight.</h2><div class="columns"><section><div class="card soft"><label class="field" for="centre">Centre / city (optional)</label><input type="text" id="centre" value="${esc(S.logistics.centre)}" oninput="S.logistics.centre=this.value;save()" placeholder="Your test centre"><label class="field" for="reporting">Reporting time from your instructions</label><input type="text" id="reporting" value="${esc(S.logistics.reporting)}" oninput="S.logistics.reporting=this.value;save()" placeholder="e.g. 8:30 AM"><label class="field" for="mode">Essay input mode</label><select id="mode" onchange="S.logistics.mode=this.value;save()">${INPUT_MODES.map(
             (m) =>
               `<option ${S.logistics.mode === m ? "selected" : ""}>${m}</option>`,
@@ -7798,8 +7883,23 @@ ANSWER KEY & SKILL
             finishEssay(true);
             return;
           }
+          const last30 = S.last30;
+          if (
+            last30 &&
+            !last30.finished &&
+            last30.deadline <= Date.now()
+          ) {
+            last30.finished = true;
+            save();
+            toast("Thirty minutes. Stop reviewing and get ready. You are ready.");
+          }
           document.querySelectorAll("[data-clock]").forEach((el) => {
-            const obj = el.dataset.clock === "quiz" ? S.active : S.essay;
+            const obj =
+              el.dataset.clock === "quiz"
+                ? S.active
+                : el.dataset.clock === "essay"
+                  ? S.essay
+                  : S.last30;
             if (!obj) return;
             const t = timeLeft(obj.deadline);
             el.textContent =

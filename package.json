@@ -2,7 +2,7 @@
   "name": "ashoka-sprint-personal",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal Ashoka AAA/OSE Final 180 prep: colourful quest UI, adaptive maths boss battles, CBT mock, paragraph repair, active recall and optional Groq coach.",
+  "description": "Personal Ashoka AAA/OSE Last 30 prep: colourful quest UI, adaptive maths boss battles, CBT mock, paragraph repair, active recall and optional Groq coach.",
   "scripts": {
     "test": "node --test tests/*.test.js"
   },

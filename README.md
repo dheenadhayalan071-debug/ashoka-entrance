@@ -1,6 +1,6 @@
 # Ashoka Sprint
 
-A **personal, short-lived, phone-first** preparation room for one student's Ashoka Aptitude Assessment (AAA) and On-the-Spot Essay (OSE). The current mode is **Final 180**: a compressed three-hour, maximum-result plan for the night before the assessment. It is intentionally not a product or a long-term codebase, and is not affiliated with Ashoka University. After the assessment window, archive or delete it.
+A **personal, short-lived, phone-first** preparation room for one student's Ashoka Aptitude Assessment (AAA) and On-the-Spot Essay (OSE). The current mode is **Last 30**: a calm, 30-minute pre-exam sequence with a persistent timer and a hard stop. It is intentionally not a product or a long-term codebase, and is not affiliated with Ashoka University. After the assessment window, archive or delete it.
 
 ## Live app (Vercel)
 
@@ -13,30 +13,30 @@ Vercel serves the repository as a static site with no build command. `index.html
 Open **`Ashoka-Sprint.html`** directly in a current browser. There is no server, account, analytics or required runtime network dependency. The only optional network feature is Groq in the AI coach.
 
 - Works from `file://` or any static host.
-- Opens on a dedicated **Home** landing page with direct arena cards for the quest map, Maths lab, CBT exam hall, Essay repair gym and AI coach. A consistent **Back** control retraces in-app pages, while the **Home** shortcut returns to the landing page. Back closes resource readers/page previews first; active CBT and timed-essay screens keep safe, clearly labelled exits.
-- The complete phone workflow is in-app: a compressed three-hour sprint, adaptive Maths lab, computer-based Exam hall, official figures, question palette, timer, review, paragraph-repair gym, active-recall deck, optional AI coach, error boss and final sheet.
+- Opens on a dedicated **Home** landing page for **Last 30**, with direct access to the formula sheet, reasoning/pacing review, one paragraph repair and five-card rapid recall. A consistent **Back** control retraces in-app pages, while the **Home** shortcut returns to the landing page. Back closes resource readers/page previews first; active CBT and timed-essay screens keep safe, clearly labelled exits.
+- The complete phone workflow remains available: adaptive Maths lab, computer-based Exam hall, official figures, question palette, timer, review, paragraph-repair gym, active-recall deck, optional AI coach, error boss and final sheet. The Last 30 path deliberately avoids mocks, new chapters and full essays.
 - Essay preparation no longer requires a full essay tonight. The default Paragraph repair mode teaches diagnosis through short weak-to-strong paragraph comparisons; the from-zero guide, annotated sample, sentence starters and all ten official prompt breakdowns remain available.
 - All official resource text and all 35 paper pages are embedded for offline use.
 - Progress, essays, notes and checklists stay in this browser's `localStorage`. A Groq key, if supplied, stays only in `sessionStorage` and is never included in exports.
 - Use **Final sheet → Export progress** regularly. Import replaces current progress after confirmation.
 - On a phone, use the same browser/profile each time; private browsing and some file previews may not persist storage.
 
-## Final 180 · the only current to-do list
+## Last 30 · the only current to-do list
 
-The old 19-task, two-day roadmap has been deliberately replaced by **six high-yield tasks**:
+The final pre-exam path is deliberately limited to **six calm moves**:
 
-| Task | Time | Score lever |
+| Task | Time | Purpose |
 | --- | ---: | --- |
-| Maths scan | 10 min | Ten exam-level questions across numbers, algebra, geometry and data |
-| Maths boss battle | 25 min | Adaptive harder retrieval focused on the weakest skill |
-| Paper 2 full CBT mock | 90 min | One complete, unseen official rehearsal with the real clock |
-| Repair the mock's biggest leaks | 15 min | Review wrong, blank and guessed answers; no immediate second mock |
-| Essay paragraph repair | 15 min | Diagnose weak reasoning and compare stronger paragraphs—no full essay required |
-| Final recall + logistics | 10 min | Active recall, reporting instructions and a hard stop |
+| Settle + read the rules | 3 min | Water, documents, two sections and a slow breath |
+| Maths formula sweep | 7 min | Final-sheet triggers only; no fresh questions |
+| Reasoning traps + pacing | 5 min | Assumptions, sampling, causation and 55/80/90-minute checkpoints |
+| One paragraph rescue | 7 min | One diagnosis and one stronger paragraph—no full essay |
+| Five-card rapid recall | 5 min | Answer five cards out loud, then stop automatically |
+| Logistics + hard stop | 3 min | Hall ticket, ID, route, reporting time and screen away |
 
-The total is 165 minutes plus a 15-minute buffer. `totalCount()` now covers these six tasks. Legacy task keys remain accepted in old backups but no longer count as current work. The app also includes XP/levels, a boss-health mechanic, adaptive difficulty, clean-hit streaks and a Leitner-style recall deck to make short sessions engaging without adding busywork.
+The total is exactly **30 minutes**, with a persistent 30-minute timer and no buffer. If a task runs long, skip it. `totalCount()` still covers six tasks; legacy task keys remain accepted in old backups. The deeper practice areas remain available outside this final path, but are no longer the default recommendation.
 
-## Adaptive Maths lab and full-mock preparation
+## Adaptive Maths lab and full-mock preparation (outside Last 30)
 
 The Maths lab begins with an unknown baseline rather than assuming a chapter list. Its 30 original questions are exam-level, cover four skill areas and include worked methods. A ten-question diagnostic samples all four areas; subsequent questions adapt by skill, level, prior misses and clean-hit streaks. Boss battles target the weakest category found by the scan. Results show per-skill leaks, best streak and the next action. The full mock remains in the CBT Exam hall with 40 official Paper 2 questions, a 90-minute clock, real palette, review states, official key and 30-minute essay handoff. Review feeds wrong, blank and uncertain answers into the Error boss.
 
@@ -83,7 +83,7 @@ Use **Download text pack** in the app to save the resource text, or save the HTM
 - Rebuilt both official papers as 80 structured CBT questions with 25 cropped official figures, realistic exam controls, question-palette states and instructions.
 - Embedded all 35 official paper pages, including diagrams, with per-question page mapping and an in-app zoom/review viewer.
 - Added Paper 1 to the exam workflow with its own official answer key while keeping Paper 2 as the default mock/rehearsal and backwards-compatible history.
-- Compressed the roadmap into the six-task **Final 180** plan and added XP, levels, boss battles, adaptive maths, paragraph repair, active recall and an essential pre-exam final sheet.
+- Rebuilt the current path as **Last 30**: six calm moves in exactly 30 minutes, a persistent countdown, five-card auto-stop recall and an explicit hard stop. The previous Final 180 mock/adaptive-practice workflow remains available outside the final-30 route.
 - Added an optional Groq AI tab with an always-available offline coach, an explicit connection test and strict key handling.
 - Added the colourful **Colour Quest** game layer: level companion HUD, six-node quest map, animated boss hits, XP/confetti rewards, colourful navigation and playful cards while keeping the live CBT screen calm and professional.
 - Removed the mock's “borrow a computer” instruction; the phone workflow no longer depends on a desktop or downloaded PDF.
@@ -120,7 +120,7 @@ To rebuild the structured CBT data and figure crops from the extracted official 
 
 ## Data model and recovery
 
-The backup is a versioned JSON object (`version: 1`) containing `view`, `day`, `budget`, `tasks`, `history`, `active`, `essay`, `essays`, `notes`, `logistics`, `checks`, `rubric`, and `lastResult`. Import validates every field, rejects unknown task/checklist/rubric keys, and only accepts numeric IDs and bounded answer values. Active deadlines are absolute timestamps and continue after reload. Mock history also stores `paper` so review and error notes resolve the correct official key/page.
+The backup is a versioned JSON object (`version: 1`) containing `view`, `day`, `budget`, `tasks`, `history`, `active`, `essay`, `essays`, `notes`, `logistics`, `checks`, `rubric`, `lastResult`, and the optional `last30` timer. Import validates every field, rejects unknown task/checklist/rubric keys, and only accepts numeric IDs and bounded answer values. Active deadlines are absolute timestamps and continue after reload. Mock history also stores `paper` so review and error notes resolve the correct official key/page.
 
 If storage is corrupt, the app resets to a clean state and shows a recovery notice. If storage is unavailable (private mode/restricted preview), it shows a session-only warning. In either case, export a backup before closing.
 

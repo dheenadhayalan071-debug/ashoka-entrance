@@ -17,7 +17,8 @@ const API = `;globalThis.__API__ = {
   validate, blank, render, tick, submitQuiz, finishEssay, doneCount, totalCount,
   startQuiz, startPaper, beginPaper, cancelPaper, openPaperPage, jumpQuestion,
   answer, saveNext, markReviewNext, clearAnswer, exitExam, reviewMock, examHall,
-  act, go, goBack, openResource, closeResource, load, save, findLast, shuffle,
+  act, go, goBack, beginLast30, restartLast30, startLast30Recall, openFinalSection,
+  openResource, closeResource, load, save, findLast, shuffle,
   startEssay, setEssayTab, setGuidePrompt,
   catStats, weakestCat,
   MATH_BANK, REPAIR_DRILLS, RECALL_DECK, SPRINT_TASKS, AI_MODELS,
@@ -349,17 +350,23 @@ test("root index entry point stays identical to the portable app", () => {
   );
 });
 
-test("compressed roadmap uses six high-yield tasks for the final 180 minutes", () => {
+test("Last 30 roadmap uses six calm moves in exactly 30 minutes", () => {
   const { api, document } = loadApp();
   assert.equal(api.totalCount(), 6);
+  assert.equal(
+    api.SPRINT_TASKS.reduce((sum, task) => sum + task[1], 0),
+    30,
+  );
   api.go("roadmap");
   const text = document.querySelector("#app").innerHTML;
-  assert.match(text, /Three hours\. Six moves\./);
-  assert.match(text, /10-minute maths scan/);
-  assert.match(text, /Paper 2 · full CBT mock/);
-  assert.match(text, /Essay paragraph repair/);
-  assert.match(text, /180/);
-  assert.match(text, /No second full mock/);
+  assert.match(text, /Thirty minutes\.<br>Six calm moves\./);
+  assert.match(text, /Settle \+ read the rules/);
+  assert.match(text, /Maths formula sweep/);
+  assert.match(text, /One paragraph rescue/);
+  assert.match(text, /Five-card rapid recall/);
+  assert.match(text, /Logistics \+ hard stop/);
+  assert.match(text, /No full CBT mock/);
+  assert.match(text, /Hard stop at 00:00/);
   assert.doesNotMatch(text, /borrow a computer/i);
 });
 
@@ -837,7 +844,7 @@ test("AI coach works offline, preserves key confidentiality and escapes messages
   const { api, document } = loadApp();
   assert.equal(api.ai.key, "");
   const next = api.localCoach("What is my best next move?");
-  assert.match(next, /10-minute maths scan/);
+  assert.match(next, /Settle \+ read the rules/);
   api.ai.messages.push({ role: "user", content: '<img src=x onerror="alert(1)">' });
   api.S.view = "ai";
   api.render();
@@ -854,7 +861,7 @@ test("final sheet consolidates rules, maths, essay pacing and logistics", () => 
   api.S.view = "resources";
   api.render();
   const app = document.querySelector("#app").innerHTML;
-  assert.match(app, /Everything before/);
+  assert.match(app, /Only what you/);
   assert.match(app, /90 min/);
   assert.match(app, /No calculator/);
   assert.match(app, /CI − SI · 3 years/);
@@ -984,21 +991,23 @@ test("maths and recall interactions expose hit feedback and XP rewards", () => {
   assert.equal(api.S.recall.r0, 1);
 });
 
-test("home is a useful landing page with every arena and navigation", () => {
+test("home is a focused Last 30 landing page with essentials and navigation", () => {
   const { api, document } = loadApp();
   assert.equal(api.S.view, "home");
   const app = document.querySelector("#app").innerHTML;
-  assert.match(app, /Your final hours\./);
-  assert.match(app, /CHOOSE YOUR ARENA/);
-  assert.match(app, /Maths boss lab/);
-  assert.match(app, /CBT exam hall/);
-  assert.match(app, /Essay repair gym/);
-  assert.match(app, /AI \+ offline coach/);
+  assert.match(app, /Last 30 minutes\./);
+  assert.match(app, /ONLY THE ESSENTIALS/);
+  assert.match(app, /Maths formula sweep/);
+  assert.match(app, /Reasoning \+ pacing/);
+  assert.match(app, /One paragraph rescue/);
+  assert.match(app, /Five-card rapid recall/);
+  assert.match(app, /No new mock/);
+  assert.match(app, /No full essay/);
   assert.equal((app.match(/class="mode-card/g) || []).length, 4);
   assert.match(app, /class="back-btn"[^>]*disabled/);
   const nav = document.querySelector("#nav").innerHTML;
   assert.match(nav, /Home/);
-  assert.match(nav, /3-hour sprint/);
+  assert.match(nav, /Last 30/);
 });
 
 test("back returns through in-app pages before closing overlays", () => {
@@ -1031,4 +1040,44 @@ test("active CBT and timed essay expose safe back controls", () => {
   app = document.querySelector("#app").innerHTML;
   assert.match(app, /← Back \/ Exit/);
   assert.match(app, /timer continues/);
+});
+
+
+test("Last 30 timer starts once, persists and restarts explicitly", () => {
+  const { api } = loadApp();
+  api.beginLast30();
+  assert.equal(api.S.view, "roadmap");
+  assert.ok(api.S.last30);
+  assert.equal(api.S.last30.deadline - api.S.last30.start, 30 * 60000);
+  assert.equal(api.S.last30.finished, false);
+  const original = api.S.last30.deadline;
+  api.beginLast30();
+  assert.equal(api.S.last30.deadline, original);
+  const clean = api.validate(JSON.parse(JSON.stringify(api.S)));
+  assert.equal(clean.last30.deadline, original);
+  api.restartLast30();
+  assert.ok(api.S.last30.deadline >= original);
+});
+
+test("Last 30 rapid recall stops after exactly five cards", () => {
+  const { api, document } = loadApp();
+  api.startLast30Recall();
+  assert.equal(api.S.view, "learn");
+  assert.match(document.querySelector("#app").innerHTML, /CARD 1 \/ 5/);
+  for (let i = 0; i < 5; i++) {
+    api.revealRecall();
+    api.rateRecall(i % 2 === 0);
+  }
+  assert.equal(api.recallIndex, 5);
+  assert.equal(api.S.view, "roadmap");
+});
+
+test("Last 30 actions open the intended final sheet sections", () => {
+  const { api } = loadApp();
+  api.act("last30maths");
+  assert.equal(api.S.view, "resources");
+  api.act("last30reasoning");
+  assert.equal(api.S.view, "resources");
+  api.act("last30logistics");
+  assert.equal(api.S.view, "resources");
 });
